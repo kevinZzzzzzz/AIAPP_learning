@@ -148,7 +148,7 @@ class SimpleVectorStore:
     """简易向量存储 —— 用 NumPy 实现，生产环境用 ChromaDB 等"""
     def __init__(self):
         self.documents: list[dict] = []
-        self.vectors: Optional[np.ndarray] = None
+        self.vectors: Optional[np.ndarray] = None # 二维向量矩阵，形状为 (文档数, 向量维度)
 
     def add(self, documents: list[dict], embeddings: list[list[float]]):
         """添加文档及其 Embedding"""

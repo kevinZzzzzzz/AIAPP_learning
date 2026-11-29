@@ -252,7 +252,7 @@ class RAGEngine:
         query_embeddings = await self._get_embeddings([user_query])
         query_vec = query_embeddings[0]
         
-        # Step 2: 检索相关文档
+        # Step 2: 向量存储检索相关文档
         results = self.vector_store.search(query_vec, top_k=top_k)
         
         # Step 3: 构建 Prompt
@@ -359,7 +359,7 @@ async def main():
     print("RAG 系统 Demo")
     print("=" * 60)
     
-    # 构建知识库
+    # 构建知识库 返回一个RAG引擎
     rag_engine = await build_knowledge_base(
         DocumentLoader.from_strings(
             [doc["content"] for doc in DEMO_DOCUMENTS]
