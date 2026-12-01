@@ -135,3 +135,10 @@ class ReActAgent:
         return result
 
 
+def demo_react_in_action():
+    """演示 ReAct Agent 处理复杂查询"""
+
+
+
+if __name__ == "__main__":
+    demo_react_in_action()
