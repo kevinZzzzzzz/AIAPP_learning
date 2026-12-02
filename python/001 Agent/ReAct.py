@@ -24,7 +24,7 @@ ReAct（Reasoning + Acting）是构建 AI Agent 最经典的模式。
 import json
 import re
 from typing import Callable, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 
 # ======================== 1. ReAct 模式的形式化定义 ========================
 
@@ -41,9 +41,9 @@ class ReActStep:
 class ReActResult:
     """ReAct 循环的最终结果"""
     question: str
-    step: list[ReActStep] = field(default_factory=list)
+    steps: list[ReActStep] = field(default_factory=list)
     final_answer: str = ""
-    final_answer: str = ""
+    final_thought: str = ""
 # ======================== 2. ReAct 循环实现 ========================
 
 class ReActAgent:
@@ -78,11 +78,11 @@ class ReActAgent:
         if previous_steps:
             for step in previous_steps:
                 history.append(f"Thought: {step.thought}")
-                history_lines.append(f"Action: {step.action}")
-                history_lines.append(f"Action Input: {json.dumps(step.action_input, ensure_ascii=False)}")
-                history_lines.append(f"Observation: {step.observation}")
+                history.append(f"Action: {step.action}")
+                history.append(f"Action Input: {json.dumps(step.action_input, ensure_ascii=False)}")
+                history.append(f"Observation: {step.observation}")
 
-        history_text = "\n",join(history)
+        history_text = "\n".join(history)
         # 如果有历史步骤，补一个换行让格式更整洁
         if history_text:
             history_text = "\n" + history_text
@@ -144,7 +144,7 @@ class ReActAgent:
                 "content": llm_output.strip(),
             }
         
-        action = action_match.group(1).split
+        action = action_match.group(1).strip()
         raw_input = input_match.group(1).strip() if input_match else "{}"
         try:
             action_input = json.loads(raw_input)
@@ -208,6 +208,97 @@ class ReActAgent:
         return result
 
 
+    # -------------------- 离线模拟 LLM（只看传入的 prompt 字符串！） --------------------
+    def _simulate_llm(self, prompt: str) -> str:
+        """离线模拟大模型：严格只读取 build_prompt 生成的 prompt 文本，返回标准 ReAct 格式文本"""
+        # 从 Prompt 末尾提取出 Question 之后的内容（即当前问题 + 已发生的历史轨迹）
+        question_part = prompt.rsplit("Question:", 1)[-1].strip()
+        # print(f"question_part: {question_part}\n")
+        lines = question_part.splitlines()
+        question = lines[0].strip()
+        history_block = "\n".join(lines[1:])
+
+        # 提取历史中已经拿到的所有 Observation
+        observations = [
+            line.split("Observation:", 1)[1].strip()
+            for line in lines[1:]
+            if line.startswith("Observation")
+        ]
+
+        # 场景 1：天气查询（支持多城市多步对比！）
+        if "天气" in question or "更热" in question:
+            cities = [c for c in ["北京", "上海", "深圳", "杭州", "广州"] if c in question]
+            if not cities:
+                cities = ['北京']
+            
+            # 检查哪个城市还没查过，依次去查（演示多步 ReAct 循环！）
+            for city in cities:
+                city_queried = f'"city": "{city}"' in history_block
+                if not city_queried:
+                    return (
+                        f"Thought: 我需要先查询{city}的天气信息\n"
+                        f"Action: get_weather\n"
+                        f'Action Input: {{"city": "{city}"}}'
+                    )
+
+            # 所有目标城市都查完了，综合 Observation 给出最终结论
+            summary = ";".join(f"{city}: {obs}" for city, obs in zip(cities, observations))
+            extra = ""
+            if len(cities) >= 2 and "更热" in question:
+                # 简单提取温度数字对比
+                temps = []
+                for city, obs in zip(cities, observations):
+                    m = re.search(r"(-?\d+)\s*°C", obs)
+                    if m:
+                        temps.append((int(m.group(1)), city))
+                if len(temps) >= 2:
+                    hottest = max(temps, key=lambda x: x[0])
+                    extra = f", 因此{hottest[1]}更热，（{hottest[0]}°C）。"
+            return (
+                f"Thought: 我已经拿到了所有城市的天气数据（{summary}），可以回答用户问题了\n"
+                f"Final Answer: {summary}{extra}"
+            )
+
+        # 场景 2：数学计算
+        if "算" in question or "计算" in question or any(op in question for op in "+-*/"):
+            if not observations:
+                expr = self._extract_expression(question)
+                return (
+                    f"Thought: 这是一个数学计算问题，应该调用计算器工具计算 `{expr}`\n"
+                    f"Action: calculator\n"
+                    f'Action Input: {{"expression": "{expr}"}}'
+                )
+            return (
+                f"Thought: 计算器已经返回了结果 {observations[-1]}，可以直接回答\n"
+                f"Final Answer: 计算结果是 {observations[-1]}。"
+            )
+
+        # 场景 3：知识搜索
+        if "搜索" in question or "最新" in question or "什么鬼" in question:
+            if not observations:
+                return (
+                    f"Thought: 用户询问最新动态或外部知识，我需要调用搜索工具\n"
+                    f"Action: search\n"
+                    f'Action Input: {{"query": "{question}"}}'
+                )
+            return (
+                f"Thought: 搜索工具已返回所需资料，可以整理成最终答案\n"
+                f"Final Answer: {observations[-1]}"
+            )
+
+        # 场景 4：无需工具，直接回答
+        return (
+            "Thought: 这是一个日常打招呼，不需要调用任何工具，直接回复即可\n"
+            f"Final Answer: 你好！很高兴为你服务（收到输入：「{question}」）。"
+        )
+
+    @staticmethod
+    def _extract_expression(text: str) -> str:
+        """从自然语言中提取完整算式，例如 '帮我算一下 156 * 23 + 789' -> '156 * 23 + 789'"""
+        match = re.search(r"[\d\.\(\)][\d\.\s\+\-\*\/\(\)]*[\d\)]", text)
+        return match.group(0).strip() if match else text.strip()
+        
+
 def demo_react_in_action():
     """演示 ReAct Agent 处理单步、多步工具协作及免工具查询"""
 
@@ -240,9 +331,9 @@ def demo_react_in_action():
     # 测试需要多工具协作的问题
     complex_queries = [
         "北京和上海今天哪个城市更热？",   # 演示：2 轮工具调用 + 第 3 轮汇总回答
-        "帮我算一下 156 * 23 + 789",     # 演示：1 轮工具调用 + 第 2 轮回答
-        "搜索一下 Python 的最新动态",    # 演示：1 轮搜索工具 + 第 2 轮回答
-        "你好！",                        # 演示：0 次工具调用，直接 Final Answer
+        # "帮我算一下 156 * 23 + 789",     # 演示：1 轮工具调用 + 第 2 轮回答
+        # "搜索一下 Python 的最新动态",    # 演示：1 轮搜索工具 + 第 2 轮回答
+        # "你好！",                        # 演示：0 次工具调用，直接 Final Answer
     ]
 
     for idx, query in enumerate(complex_queries):
@@ -251,6 +342,7 @@ def demo_react_in_action():
         print("=" * 65)
 
         result = agent.run_sync(query)
+        print(json.dumps([asdict(s) for s in result.steps], ensure_ascii=False, indent=2))
 
         for i, step in enumerate(result.steps):
             print(f"\n--- 第 {i + 1} 轮工具调用 ---")
