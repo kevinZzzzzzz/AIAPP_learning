@@ -170,9 +170,11 @@ class ReActAgent:
 
             # 【第 2 步：调用 LLM 推理】
             llm_raw_output = self.llm_callable(prompt)
+            print(f"llm_raw_output: {llm_raw_output}")
 
             # 【第 3 步：解析 LLM 输出】
             decision = self.parse_llm_output(llm_raw_output)
+            print(f"decision: {decision}\n\n\n\n\n\n\n")
 
             # 分支 A：LLM 认为信息足够，给出 Final Answer，结束循环
             if decision["type"] == "final_answer":
@@ -213,10 +215,12 @@ class ReActAgent:
         """离线模拟大模型：严格只读取 build_prompt 生成的 prompt 文本，返回标准 ReAct 格式文本"""
         # 从 Prompt 末尾提取出 Question 之后的内容（即当前问题 + 已发生的历史轨迹）
         question_part = prompt.rsplit("Question:", 1)[-1].strip()
-        # print(f"question_part: {question_part}\n")
+        print(f"question_part: {question_part}\n")
         lines = question_part.splitlines()
+        print(f"lines: {lines}\n")
         question = lines[0].strip()
         history_block = "\n".join(lines[1:])
+        print(f"history_block: {history_block}\n")
 
         # 提取历史中已经拿到的所有 Observation
         observations = [
@@ -224,6 +228,7 @@ class ReActAgent:
             for line in lines[1:]
             if line.startswith("Observation")
         ]
+        print(f"observations: {observations}\n")
 
         # 场景 1：天气查询（支持多城市多步对比！）
         if "天气" in question or "更热" in question:
@@ -330,10 +335,10 @@ def demo_react_in_action():
     
     # 测试需要多工具协作的问题
     complex_queries = [
-        "北京和上海今天哪个城市更热？",   # 演示：2 轮工具调用 + 第 3 轮汇总回答
+        # "北京和上海今天哪个城市更热？",   # 演示：2 轮工具调用 + 第 3 轮汇总回答
         # "帮我算一下 156 * 23 + 789",     # 演示：1 轮工具调用 + 第 2 轮回答
-        # "搜索一下 Python 的最新动态",    # 演示：1 轮搜索工具 + 第 2 轮回答
-        # "你好！",                        # 演示：0 次工具调用，直接 Final Answer
+        "搜索一下 Python 的最新动态",    # 演示：1 轮搜索工具 + 第 2 轮回答
+        "你好！",                        # 演示：0 次工具调用，直接 Final Answer
     ]
 
     for idx, query in enumerate(complex_queries):
@@ -347,17 +352,17 @@ def demo_react_in_action():
         for i, step in enumerate(result.steps):
             print(f"\n--- 第 {i + 1} 轮工具调用 ---")
             # 重点展示第 1 个问题里，Prompt 是如何随着 previous_steps 增长的
-            if idx == 0:
-                tail = "Question:" + step.prompt_snapshot.rsplit("Question:", 1)[-1]
-                print(f"📄 [本轮发给 LLM 的 Prompt 尾部 (previous_steps 长度={i})]:")
-                for line in tail.strip().splitlines():
-                    print(f"   | {line}")
+            # if idx == 0:
+            tail = "Question:" + step.prompt_snapshot.rsplit("Question:", 1)[-1]
+            print(f"📄 [本轮发给 LLM 的 Prompt 尾部 (previous_steps 长度={i})]:")
+            for line in tail.strip().splitlines():
+                print(f"   | {line}")
             print(f"💭 Thought     : {step.thought}")
             print(f"🔧 Action      : {step.action}({json.dumps(step.action_input, ensure_ascii=False)})")
             print(f"👁️ Observation : {step.observation}")
 
         # 展示对问题一最后一轮（得出 Final Answer 那一轮）发给 LLM 的 Prompt 尾部
-        if idx == 0 and result.steps:
+        if result.steps:
             final_prompt = agent.build_prompt(query, previous_steps=result.steps)
             tail = "Question:" + final_prompt.rsplit("Question:", 1)[-1]
             print(f"\n--- 第 {len(result.steps) + 1} 轮最终汇总 ---")
