@@ -1,0 +1,76 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 14px 28px;
+  border-bottom: 1px solid $border-color;
+  background: rgba(11, 16, 32, 0.88);
+  backdrop-filter: blur(12px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logoIcon {
+  font-size: 20px;
+}
+
+.brandTitle {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: $text-main;
+}
+
+.modelBadge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(79, 140, 255, 0.16);
+  color: $accent-cyan;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.metaInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: $text-muted;
+}
+
+.divider {
+  opacity: 0.5;
+}
+
+.historyCount {
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 20px 26px 36px;
+}

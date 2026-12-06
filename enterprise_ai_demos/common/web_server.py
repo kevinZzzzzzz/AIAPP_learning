@@ -16,6 +16,11 @@ from typing import Any, AsyncIterator, Awaitable, Callable, Dict, Optional, Tupl
 
 
 class MiniApp:
+    """
+    轻量级异步 HTTP/1.1 + SSE 微框架（基于 asyncio.start_server 原生字节流解析）
+    - 内置全套 CORS 跨域头（Access-Control-Allow-Origin: *），天然支持 Vite / React 前端直连或代理调用
+    - 支持 GET / POST JSON 接口注册与 POST text/event-stream 流式推送
+    """
     def __init__(self, title: str):
         self.title = title
         self.routes: Dict[Tuple[str, str], Callable[[Dict[str, Any]], Awaitable[Any]]] = {}
@@ -68,6 +73,7 @@ class MiniApp:
                     k, v = decoded.split(":", 1)
                     headers[k.strip().lower()] = v.strip()
 
+            # 0. 处理浏览器跨域预检请求（CORS Preflight OPTIONS）
             if method == "OPTIONS":
                 await self._send_raw(writer, 204, "No Content", "text/plain", b"")
                 return

@@ -1,0 +1,28 @@
+.wrap {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: $text-main;
+
+  h1 {
+    font-size: 56px;
+    color: $accent-cyan;
+  }
+
+  p {
+    color: $text-muted;
+  }
+}
+
+.backLink {
+  margin-top: 8px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: $accent-blue;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+}

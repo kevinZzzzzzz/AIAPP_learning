@@ -1,0 +1,373 @@
+.pageGrid {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leftCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card {
+  background: $bg-panel;
+  border: 1px solid $border-color;
+  border-radius: $radius-card;
+  padding: 18px;
+
+  h3 {
+    font-size: 14.5px;
+    color: $accent-cyan;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+  }
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+
+  h3 {
+    margin-bottom: 0;
+  }
+}
+
+.shortcutTip {
+  font-size: 11.5px;
+  color: $text-muted;
+}
+
+.questionBox {
+  width: 100%;
+  min-height: 88px;
+  border-radius: $radius-sm;
+  border: 1px solid $border-color;
+  background: #0d1428;
+  color: $text-main;
+  padding: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: $accent-blue;
+  }
+}
+
+.actionRow {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.sendBtn {
+  flex: 1;
+  padding: 11px 14px;
+  border: none;
+  border-radius: $radius-sm;
+  background: linear-gradient(135deg, $accent-blue, #06b6d4);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.stopBtn {
+  padding: 0 14px;
+  border-radius: $radius-sm;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.connAlert {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.presetList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.presetBtn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  color: $text-main;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.18s;
+
+  &:hover:not(:disabled) {
+    border-color: $accent-blue;
+    transform: translateX(3px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.dangerPreset {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+
+  &:hover:not(:disabled) {
+    border-color: $color-danger;
+  }
+}
+
+.emptyHint {
+  color: $text-muted;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.traceList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.traceItem {
+  padding: 10px 12px;
+  border-radius: $radius-sm;
+  background: $bg-panel-sub;
+  border-left: 3px solid $accent-blue;
+  font-size: 12.5px;
+}
+
+.traceError {
+  border-left-color: $color-danger;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.traceTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.copyMiniBtn {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid $border-color;
+  background: $bg-code;
+  color: #93c5fd;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.errDesc {
+  margin-top: 6px;
+  color: #fca5a5;
+  line-height: 1.5;
+}
+
+.sqlPre {
+  margin: 8px 0 0;
+  padding: 10px;
+  background: $bg-code;
+  border-radius: 8px;
+  color: #93c5fd;
+  font-family: 'SFMono-Regular', Consolas, Menlo, monospace;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.clearLink {
+  background: transparent;
+  border: none;
+  color: $text-muted;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    color: #fca5a5;
+  }
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.historyItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(25, 35, 66, 0.55);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 12px;
+
+  &:hover {
+    border-color: $border-color;
+    background: $bg-panel-sub;
+  }
+}
+
+.historyQ {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cbd5e1;
+}
+
+.historyMeta {
+  color: $text-muted;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kpiCard {
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  padding: 13px 15px;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.kpiNum {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 5px;
+}
+
+.chartSwitcher {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.switchBtn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid $border-color;
+  background: $bg-panel-sub;
+  color: $text-muted;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.switchActive {
+  border-color: $accent-cyan;
+  color: $accent-cyan;
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.rowCountTag {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: $text-muted;
+  margin-left: 6px;
+}
+
+.exportBtn {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid $border-color;
+  background: $bg-panel-sub;
+  color: #e8eeff;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $accent-blue;
+  }
+}
+
+.tableWrap {
+  max-height: 250px;
+  overflow: auto;
+  border-radius: $radius-sm;
+  border: 1px solid $border-color;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid $border-color;
+    text-align: left;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    color: $accent-cyan;
+    background: #17213e;
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: rgba(79, 140, 255, 0.06);
+  }
+}
+
+.insightWrap {
+  min-height: 96px;
+  background: #0d1428;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  padding: 14px 16px;
+}

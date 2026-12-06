@@ -1,0 +1,1 @@
+import{j as s,L as n}from"./vendor.d25fecae.js";const c="_wrap_1whfl_5",r="_backLink_1whfl_22",a={wrap:c,backLink:r},e=()=>s.jsxs("div",{className:a.wrap,children:[s.jsx("h1",{children:"404"}),s.jsx("p",{children:"抱歉，您访问的看板页面不存在"}),s.jsx(n,{to:"/home",className:a.backLink,children:"返回 DataPulse BI 首页"})]});export{e as default};

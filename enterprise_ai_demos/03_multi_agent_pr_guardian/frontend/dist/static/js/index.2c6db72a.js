@@ -1,0 +1,1 @@
+import{j as s,L as n}from"./vendor.d25fecae.js";const c="_wrap_13m9a_5",e="_backLink_13m9a_22",a={wrap:c,backLink:e},o=()=>s.jsxs("div",{className:a.wrap,children:[s.jsx("h1",{children:"404"}),s.jsx("p",{children:"抱歉，您访问的研发流水线页面不存在"}),s.jsx(n,{to:"/home",className:a.backLink,children:"返回 CodeHelm 控制台"})]});export{o as default};

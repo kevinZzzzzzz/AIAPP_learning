@@ -1,0 +1,17 @@
+/**
+ * 全局 SCSS 设计变量（通过 vite.config.ts additionalData 自动注入各组件 module.scss）
+ */
+$bg-main: #0b1020;
+$bg-panel: #131b33;
+$bg-panel-sub: #192342;
+$bg-code: #090e1c;
+$border-color: #27345c;
+$accent-blue: #4f8cff;
+$accent-cyan: #22d3ee;
+$color-ok: #10b981;
+$color-warn: #f59e0b;
+$color-danger: #ef4444;
+$text-main: #e8eeff;
+$text-muted: #93a4cc;
+$radius-card: 14px;
+$radius-sm: 10px;

@@ -1,0 +1,1 @@
+import{j as s,L as a}from"./vendor.d25fecae.js";const r="_wrap_15r6m_5",c="_backLink_15r6m_22",n={wrap:r,backLink:c},t=()=>s.jsxs("div",{className:n.wrap,children:[s.jsx("h1",{children:"404"}),s.jsx("p",{children:"抱歉，您访问的客服工作台页面不存在"}),s.jsx(a,{to:"/home",className:n.backLink,children:"返回 OpsMind 工作台"})]});export{t as default};
