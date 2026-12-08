@@ -49,8 +49,8 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "esbuild",
-      "@parcel/watcher"
+      "@parcel/watcher",
+      "esbuild"
     ]
   }
 }

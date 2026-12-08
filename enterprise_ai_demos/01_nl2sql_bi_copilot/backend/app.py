@@ -511,6 +511,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8001, help="Web 服务监听端口 (默认 8001)")
     args = parser.parse_args()
 
+    print(f"args.cli: {args.cli}")
     if args.cli:
         asyncio.run(run_cli_demo(use_mock=args.mock))
     else:

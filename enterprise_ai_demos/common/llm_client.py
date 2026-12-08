@@ -25,6 +25,7 @@ from typing import Any, AsyncIterator, Callable, Dict, List, Optional
 def load_workspace_env() -> Path | None:
     """向上递归查找并加载 `.env` 文件（不依赖 python-dotenv 也可工作）"""
     current = Path(__file__).resolve().parent
+    # 所有上级目录全部倒出来，平铺进列表里
     for directory in [current, *current.parents]:
         env_path = directory / ".env"
         if env_path.is_file():
@@ -127,12 +128,23 @@ class DeepSeekClient:
         except Exception:
             return ssl.create_default_context()
 
+    '''
+        同步发送 HTTP POST 请求并解析大模型 JSON 响应的核心方法，
+        核心价值在于：不依赖 openai / requests 等第三方库，并且内置了模型不存在时的自动降级重试。
+    '''
     def _sync_post_json(self, payload: Dict[str, Any], timeout: float = 90.0) -> Dict[str, Any]:
         if not self.api_key:
             raise RuntimeError(
                 "未检测到 AI_API_KEY！请确认项目根目录 `.env` 中已配置 AI_API_KEY（或使用 --mock 运行离线演示）。"
             )
+        '''
+            构造原生 HTTP POST 请求
+        '''
+        # 把请求参数字典转成 JSON 字节流
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        '''
+            用 Python 标准库构造 POST 请求，指向 self.endpoint（即 .../chat/completions），并带上 OpenAI 兼容协议要求的 Content-Type: application/json 和 Authorization: Bearer <key> 请求头。
+        '''
         req = urllib.request.Request(
             self.endpoint,
             data=body,
@@ -144,11 +156,15 @@ class DeepSeekClient:
                 "User-Agent": "Enterprise-AI-Demos/1.0",
             },
         )
+        # 构建 HTTPS 证书校验上下文（优先用 certifi 证书库，没有就回退到系统默认证书）
         ctx = self._build_ssl_context()
         try:
+            # 带超时时间（默认 90 秒）发送请求
             with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
                 raw = resp.read().decode("utf-8")
+                # 把返回的 UTF-8 文本解析成 Python 字典返回
                 return json.loads(raw)
+        # HTTP 异常捕获与“模型自动降级
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")
             # 智能降级：如果配置的 deepseek-flash 在当前网关不存在，自动切换 deepseek-chat 重试
@@ -191,7 +207,9 @@ class DeepSeekClient:
             payload["tool_choice"] = "auto"
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
-
+        '''
+            _sync_post_json 底层用的 urllib 是同步阻塞的，如果直接在 async def 里调用，整个后端服务会卡死几十秒、没法响应其他请求。asyncio.to_thread(...) 会把它丢进后台线程池里跑，主事件循环在等待期间可以继续处理其他并发请求。
+        '''
         data = await asyncio.to_thread(self._sync_post_json, payload)
         choice = data["choices"][0]["message"]
         usage = data.get("usage") or {}
