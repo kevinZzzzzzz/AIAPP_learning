@@ -23,11 +23,11 @@ class MiniApp:
     """
     def __init__(self, title: str):
         self.title = title
-        self.routes: Dict[Tuple[str, str], Callable[[Dict[str, Any]], Awaitable[Any]]] = {}
-        self.sse_routes: Dict[Tuple[str, str], Callable[[Dict[str, Any]], AsyncIterator[Dict[str, Any]]]] = {}
+        self.routes: Dict[Tuple[str, str], Callable[[Dict[str, Any]], Awaitable[Any]]] = {} # 存放普通接口
+        self.sse_routes: Dict[Tuple[str, str], Callable[[Dict[str, Any]], AsyncIterator[Dict[str, Any]]]] = {} # 存放流式接口
         self.index_html: str = ""
 
-    def set_html(self, html: str) -> None:
+    def set_html(self, html: str) -> None: # 设置访问根路径 / 时返回的提示网页
         self.index_html = html
 
     def get(self, path: str) -> Callable:
@@ -50,6 +50,7 @@ class MiniApp:
 
     async def handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         try:
+            # 请求行解析
             request_line = await asyncio.wait_for(reader.readline(), timeout=15.0)
             if not request_line:
                 writer.close()
@@ -63,6 +64,7 @@ class MiniApp:
             path = parsed_url.path
             query_params = dict(urllib.parse.parse_qsl(parsed_url.query))
 
+            # 请求头解析
             headers: Dict[str, str] = {}
             while True:
                 hline = await reader.readline()
@@ -73,11 +75,11 @@ class MiniApp:
                     k, v = decoded.split(":", 1)
                     headers[k.strip().lower()] = v.strip()
 
-            # 0. 处理浏览器跨域预检请求（CORS Preflight OPTIONS）
+            # CORS 预检放行 0. 处理浏览器跨域预检请求（CORS Preflight OPTIONS）
             if method == "OPTIONS":
                 await self._send_raw(writer, 204, "No Content", "text/plain", b"")
                 return
-
+            # 请求体读取
             content_length = int(headers.get("content-length", "0") or "0")
             body_bytes = await reader.readexactly(content_length) if content_length > 0 else b""
             payload: Dict[str, Any] = dict(query_params)
@@ -112,6 +114,7 @@ class MiniApp:
                 writer.write(sse_head.encode("utf-8"))
                 await writer.drain()
                 try:
+                    # 监听上层 Agent 吐出的每一个事件，拼成标准 SSE 帧格式
                     async for event in self.sse_routes[(method, path)](payload):
                         evt_type = event.get("event", "message")
                         data_json = json.dumps(event.get("data", {}), ensure_ascii=False)

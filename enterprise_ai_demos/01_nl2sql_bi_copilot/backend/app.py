@@ -188,6 +188,7 @@ def get_schema_summary(db_path: Path = DB_PATH) -> str:
     """使用 SQLite URI mode=ro 物理只读连接读取所有表 DDL 与 2 行采样数据，供 Agent 理解真实字段"""
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     cur = conn.cursor()
+    # 从系统目录表查出所有表名和建表语句
     tables = cur.execute(
         "SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name"
     ).fetchall()
@@ -265,7 +266,51 @@ BI_TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_city_weather",
+            "description": "查询指定城市的天气情况（温度、天气状况、湿度与穿衣/出行建议）。当用户询问某个城市的天气时调用此工具。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {
+                        "type": "string",
+                        "description": "城市名称，例如：上海、北京、深圳、杭州",
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "查询日期，例如：今天、明天，或 YYYY-MM-DD（默认：今天）",
+                    },
+                },
+                "required": ["city"],
+            },
+        },
+    },
 ]
+
+
+def get_weather_info(city: str, date: str = "今天") -> Dict[str, Any]:
+    """查询城市天气（内置演示数据；生产环境可替换为真实天气 API 请求）"""
+    preset_weather = {
+        "上海": {"condition": "多云转晴", "temp_c": "14~21°C", "humidity": "58%", "wind": "东风 3 级"},
+        "北京": {"condition": "晴", "temp_c": "5~16°C", "humidity": "32%", "wind": "北风 2 级"},
+        "深圳": {"condition": "晴间多云", "temp_c": "21~27°C", "humidity": "66%", "wind": "东南风 2 级"},
+        "杭州": {"condition": "小雨转阴", "temp_c": "12~18°C", "humidity": "74%", "wind": "东北风 3 级"},
+        "广州": {"condition": "多云", "temp_c": "20~26°C", "humidity": "70%", "wind": "南风 2 级"},
+        "成都": {"condition": "阴天", "temp_c": "11~17°C", "humidity": "68%", "wind": "微风"},
+    }
+    clean_city = city.strip().rstrip("市")
+    info = preset_weather.get(
+        clean_city,
+        {"condition": "晴间多云", "temp_c": "15~22°C", "humidity": "55%", "wind": "微风"},
+    )
+    return {
+        "city": clean_city or city,
+        "date": date or "今天",
+        **info,
+        "note": "当前为本地演示天气数据",
+    }
 
 SYSTEM_PROMPT = """你是 DataPulse 企业级商业智能（ChatBI）首席数据分析师。
 你可以调用工具查询公司的 SQLite 电商经营数据库（时间范围：2026-06 至 2026-11）。
@@ -277,6 +322,7 @@ SYSTEM_PROMPT = """你是 DataPulse 企业级商业智能（ChatBI）首席数�
    - 数值字段建议用 `ROUND(..., 2)` 保留两位小数。
    - 如果 SQL 报错，请仔细阅读返回的错误信息并修正重写 SQL！
 3. 拿到真实查询数据后，输出一份结构清晰、有洞察力的中文商业分析简报（包含：核心发现、关键数字高亮、经营建议）。严禁编造数据！
+4. 如果用户询问城市天气，请调用 `get_city_weather` 工具获取天气信息后再作答。
 """
 
 
@@ -350,6 +396,7 @@ class DataPulseAgent:
                 if tc.name == "inspect_database_schema":
                     yield {"event": "step", "data": {"step": step_idx + 1, "tool": tc.name, "title": "探查电商数据库表结构与字段关系"}}
                     schema_text = get_schema_summary()
+                    print(f"schema_text: {schema_text}")
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": schema_text})
 
                 elif tc.name == "execute_bi_sql":
@@ -420,6 +467,21 @@ class DataPulseAgent:
                                 "content": f"SQL 执行失败: {exec_res['error']}。请检查表名/列名并修正 SQL 重试。",
                             }
                         )
+                elif tc.name == "get_city_weather":
+                    city = str(args.get("city") or "上海")
+                    date = str(args.get("date") or "今天")
+                    yield {
+                        "event": "step",
+                        "data": {"step": step_idx + 1, "tool": tc.name, "title": f"查询 {city} ({date}) 的天气信息"},
+                    }
+                    weather_res = get_weather_info(city=city, date=date)
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc.id,
+                            "content": json.dumps(weather_res, ensure_ascii=False),
+                        }
+                    )
                 else:
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": f"未知工具: {tc.name}"})
 
