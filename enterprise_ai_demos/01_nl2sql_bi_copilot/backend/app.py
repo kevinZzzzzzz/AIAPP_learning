@@ -21,8 +21,10 @@ import random
 import re
 import sqlite3
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
-from typing import Any, AsyncIterator, Dict, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional, Tuple
 
 # 当前文件位于 <project>/backend/app.py，向上两级即为 enterprise_ai_demos 根目录（用于加载共享 common 包）
 BASE_DIR = Path(__file__).resolve().parent
@@ -220,7 +222,132 @@ def execute_readonly_query(sql: str, db_path: Path = DB_PATH, max_rows: int = 50
         conn.close()
 
 
-# ======================== 3. DataPulse BI Agent 核心引擎 ========================
+# ======================== 3. 天气查询工具与 DataPulse BI Agent 核心引擎 ========================
+
+# 常用城市经纬度与离线兜底天气（覆盖 BI 库内全部业务城市及常见城市，断网/离线环境也可稳定运行）
+CITY_WEATHER_PRESETS: Dict[str, Tuple[float, float, float, str, int, float]] = {
+    # 城市: (纬度, 经度, 兜底摄氏度, 兜底天气状况, 兜底湿度%, 兜底风速km/h)
+    "上海": (31.2304, 121.4737, 16.5, "多云", 68, 13.2),
+    "北京": (39.9042, 116.4074, 8.0, "晴朗", 36, 15.0),
+    "深圳": (22.5431, 114.0579, 24.5, "多云间晴", 74, 11.5),
+    "杭州": (30.2741, 120.1551, 15.0, "阴转多云", 71, 9.8),
+    "广州": (23.1291, 113.2644, 23.8, "阵雨", 78, 10.4),
+    "成都": (30.5728, 104.0668, 14.2, "阴天", 80, 6.5),
+    "武汉": (30.5928, 114.3055, 13.5, "晴朗", 62, 10.0),
+    "南京": (32.0603, 118.7969, 14.0, "多云", 64, 12.1),
+    "重庆": (29.5630, 106.5516, 15.8, "薄雾", 82, 5.4),
+    "西安": (34.3416, 108.9398, 10.2, "晴朗", 45, 9.2),
+    "东京": (35.6762, 139.6503, 14.8, "多云", 58, 14.0),
+}
+
+
+def _wmo_code_to_zh(code: int) -> str:
+    """将 Open-Meteo WMO 天气代码映射为中文描述"""
+    if code == 0:
+        return "晴朗"
+    if code in (1, 2, 3):
+        return "多云"
+    if code in (45, 48):
+        return "有雾"
+    if 51 <= code <= 67:
+        return "降雨"
+    if 71 <= code <= 77:
+        return "降雪"
+    if 80 <= code <= 82:
+        return "阵雨"
+    if 95 <= code <= 99:
+        return "雷阵雨"
+    return "阴天"
+
+
+def _format_temp(temp_c: float, unit: str) -> str:
+    if unit == "fahrenheit":
+        return f"{round(temp_c * 9 / 5 + 32, 1)}°F"
+    return f"{round(temp_c, 1)}°C"
+
+
+def query_city_weather(city: str, unit: str = "celsius", use_mock: bool = False) -> Dict[str, Any]:
+    """查询指定城市实时天气（优先请求 Open-Meteo 免密钥实时接口，网络受限时自动降级为内置数据）"""
+    raw_city = (city or "").strip()
+    norm_city = raw_city[:-1] if len(raw_city) > 2 and raw_city.endswith("市") else raw_city
+    unit = "fahrenheit" if unit == "fahrenheit" else "celsius"
+
+    if not norm_city:
+        return {"ok": False, "error": "城市名称不能为空"}
+
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    preset = CITY_WEATHER_PRESETS.get(norm_city)
+    if preset:
+        lat, lon = preset[0], preset[1]
+
+    if not use_mock:
+        try:
+            # 若不在预设坐标表中，先通过 Open-Meteo Geocoding 动态解析城市经纬度
+            if lat is None or lon is None:
+                geo_url = (
+                    "https://geocoding-api.open-meteo.com/v1/search?"
+                    + urllib.parse.urlencode({"name": norm_city, "count": 1, "language": "zh", "format": "json"})
+                )
+                with urllib.request.urlopen(geo_url, timeout=2.5) as geo_resp:
+                    geo_data = json.loads(geo_resp.read().decode("utf-8"))
+                    results = geo_data.get("results") or []
+                    if results:
+                        lat = float(results[0]["latitude"])
+                        lon = float(results[0]["longitude"])
+
+            if lat is not None and lon is not None:
+                weather_url = (
+                    "https://api.open-meteo.com/v1/forecast?"
+                    + urllib.parse.urlencode(
+                        {
+                            "latitude": lat,
+                            "longitude": lon,
+                            "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+                            "timezone": "auto",
+                        }
+                    )
+                )
+                with urllib.request.urlopen(weather_url, timeout=2.5) as w_resp:
+                    w_data = json.loads(w_resp.read().decode("utf-8"))
+                    cur = w_data.get("current") or {}
+                    temp_c = float(cur.get("temperature_2m", 20.0))
+                    cond = _wmo_code_to_zh(int(cur.get("weather_code", 1)))
+                    return {
+                        "ok": True,
+                        "city": norm_city,
+                        "temperature": _format_temp(temp_c, unit),
+                        "condition": cond,
+                        "humidity": f"{cur.get('relative_humidity_2m', 60)}%",
+                        "wind_speed": f"{cur.get('wind_speed_10m', 10.0)} km/h",
+                        "source": "open-meteo-live",
+                    }
+        except Exception:
+            # 离线或外网超时，自动走下方兜底数据保障流程不断链
+            pass
+
+    if preset:
+        _, _, temp_c, cond, humidity, wind = preset
+        return {
+            "ok": True,
+            "city": norm_city,
+            "temperature": _format_temp(temp_c, unit),
+            "condition": cond,
+            "humidity": f"{humidity}%",
+            "wind_speed": f"{wind} km/h",
+            "source": "builtin-fallback",
+        }
+
+    return {
+        "ok": True,
+        "city": norm_city,
+        "temperature": _format_temp(20.0, unit),
+        "condition": "多云",
+        "humidity": "60%",
+        "wind_speed": "10.0 km/h",
+        "source": "builtin-default",
+    }
+
 
 BI_TOOLS = [
     {
@@ -265,18 +392,41 @@ BI_TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "查询指定城市的当前实时天气信息（气温、天气状况、湿度、风速）。当用户询问某城市天气，或需要结合城市天气分析区域销售/履约/营销策略时调用。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {
+                        "type": "string",
+                        "description": "城市名称，例如：上海、北京、深圳、杭州、广州、成都",
+                    },
+                    "unit": {
+                        "type": "string",
+                        "enum": ["celsius", "fahrenheit"],
+                        "description": "温度单位：celsius（摄氏度，默认）或 fahrenheit（华氏度）",
+                    },
+                },
+                "required": ["city"],
+            },
+        },
+    },
 ]
 
 SYSTEM_PROMPT = """你是 DataPulse 企业级商业智能（ChatBI）首席数据分析师。
-你可以调用工具查询公司的 SQLite 电商经营数据库（时间范围：2026-06 至 2026-11）。
+你可以调用工具查询公司的 SQLite 电商经营数据库（时间范围：2026-06 至 2026-11），也可以调用天气工具获取城市实时天气。
 
 工作准则：
-1. 先调用 `inspect_database_schema` 了解表结构（包含 customers, products, orders, order_items 四张表）。
+1. 涉及业务经营数据查询时，先调用 `inspect_database_schema` 了解表结构（包含 customers, products, orders, order_items 四张表）。
 2. 调用 `execute_bi_sql` 执行精准的 SQL 查询，并指定合适的图表类型（趋势选 line，对比/TopN选 bar，渠道/品类占比选 donut）。
    - 注意：统计成交额（GMV）或利润时，默认加 `WHERE o.status = 'completed'` 排除退款订单（除非用户专门问退款率）。
    - 数值字段建议用 `ROUND(..., 2)` 保留两位小数。
    - 如果 SQL 报错，请仔细阅读返回的错误信息并修正重写 SQL！
-3. 拿到真实查询数据后，输出一份结构清晰、有洞察力的中文商业分析简报（包含：核心发现、关键数字高亮、经营建议）。严禁编造数据！
+3. 当用户询问天气，或要求结合城市天气与销售数据进行联动分析时，调用 `get_weather` 获取对应城市的实时天气。
+4. 拿到真实查询数据后，输出一份结构清晰、有洞察力的中文分析回复（涉及商业数据时包含：核心发现、关键数字高亮、经营建议）。严禁编造数据！
 """
 
 
@@ -285,12 +435,26 @@ def _build_offline_mock():
     def responder(messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]]) -> LLMResponse:
         user_q = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
         tool_msgs = [m for m in messages if m["role"] == "tool"]
+        asks_weather = any(k in user_q.lower() for k in ("天气", "气温", "温度", "weather"))
+        asks_bi = any(k in user_q for k in ("成交", "营收", "销售", "利润", "订单", "城市", "趋势", "排名", "产品"))
+        if tools and asks_weather and not asks_bi and len(tool_msgs) == 0:
+            target_city = next((c for c in CITY_WEATHER_PRESETS if c in user_q), "上海")
+            return LLMResponse(
+                tool_calls=[
+                    ToolCallItem(
+                        id="call_weather",
+                        name="get_weather",
+                        arguments_raw=json.dumps({"city": target_city}, ensure_ascii=False),
+                    )
+                ],
+                model_used="deepseek-flash(mock)",
+            )
         if tools and len(tool_msgs) == 0:
             return LLMResponse(
                 tool_calls=[ToolCallItem(id="call_schema", name="inspect_database_schema", arguments_raw="{}")],
                 model_used="deepseek-flash(mock)",
             )
-        if tools and len(tool_msgs) == 1:
+        if tools and len(tool_msgs) == 1 and tool_msgs[0].get("tool_call_id") == "call_schema":
             if "趋势" in user_q or "月" in user_q:
                 args = {
                     "sql": "SELECT order_month AS month, ROUND(SUM(total_amount), 2) AS revenue FROM orders WHERE status = 'completed' GROUP BY order_month ORDER BY order_month",
@@ -322,6 +486,7 @@ def _build_offline_mock():
 class DataPulseAgent:
     def __init__(self, use_mock: bool = False):
         init_bi_database()
+        self.use_mock = use_mock
         self.client = DeepSeekClient(mock_responder=_build_offline_mock() if use_mock else None)
 
     async def run_stream(self, question: str) -> AsyncIterator[Dict[str, Any]]:
@@ -329,10 +494,14 @@ class DataPulseAgent:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": question},
         ]
+        weather_requested = any(
+            k in question.lower() for k in ("天气", "气温", "温度", "下雨", "降雨", "风力", "weather")
+        )
+        weather_called = False
 
         yield {"event": "status", "data": {"message": f"正在连接 {self.client.active_model} 分析问题..."}}
 
-        for step_idx in range(5):
+        for step_idx in range(6):
             resp = await self.client.chat(messages=messages, tools=BI_TOOLS, temperature=0.1)
             if not resp.tool_calls:
                 # 如果模型已经在非流式阶段直接产出了分析结论，则按小块推送；或者没有调用工具时直接输出
@@ -351,6 +520,32 @@ class DataPulseAgent:
                     yield {"event": "step", "data": {"step": step_idx + 1, "tool": tc.name, "title": "探查电商数据库表结构与字段关系"}}
                     schema_text = get_schema_summary()
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": schema_text})
+
+                elif tc.name == "get_weather":
+                    city = str(args.get("city", "")).strip()
+                    unit = str(args.get("unit", "celsius")).strip()
+                    weather_res = await asyncio.to_thread(query_city_weather, city, unit, self.use_mock)
+                    weather_called = True
+                    summary_badge = (
+                        f"{weather_res['city']} · {weather_res['temperature']} {weather_res['condition']}"
+                        if weather_res.get("ok")
+                        else f"{city} · 查询失败"
+                    )
+                    yield {
+                        "event": "step",
+                        "data": {
+                            "step": step_idx + 1,
+                            "tool": tc.name,
+                            "title": f"查询城市实时天气 ({summary_badge})",
+                        },
+                    }
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc.id,
+                            "content": json.dumps(weather_res, ensure_ascii=False),
+                        }
+                    )
 
                 elif tc.name == "execute_bi_sql":
                     sql_str = args.get("sql", "")
@@ -383,7 +578,7 @@ class DataPulseAgent:
                                 },
                             },
                         }
-                        # 查询成功后，直接进入流式商业分析总结阶段，体验更丝滑！
+                        # 查询成功后，将结果写回上下文
                         messages.append(
                             {
                                 "role": "tool",
@@ -394,15 +589,15 @@ class DataPulseAgent:
                                 ),
                             }
                         )
-                        # 检查是否还有其他同批次 tool_calls，若已是最后一个则流式生成最终报告
-                        if tc == resp.tool_calls[-1]:
+                        # 若已是当前批次最后一个 tool_call，且无需继续调用天气工具，则直接流式生成最终报告
+                        if tc == resp.tool_calls[-1] and (not weather_requested or weather_called):
                             yield {"event": "status", "data": {"message": "数据查询完毕，正在流式生成商业归因报告..."}}
-                            summary_messages = messages + [
-                                {
-                                    "role": "user",
-                                    "content": "请基于以上真实 SQL 查询结果，用 Markdown 输出简洁专业的商业洞察报告（包含核心指标、归因分析与可执行建议）。",
-                                }
-                            ]
+                            summary_prompt = (
+                                "请基于以上真实 SQL 查询结果与城市天气信息，用 Markdown 输出简洁专业的联动分析报告（包含核心指标、天气影响/归因分析与可执行建议）。"
+                                if weather_called
+                                else "请基于以上真实 SQL 查询结果，用 Markdown 输出简洁专业的商业洞察报告（包含核心指标、归因分析与可执行建议）。"
+                            )
+                            summary_messages = messages + [{"role": "user", "content": summary_prompt}]
                             async for piece in self.client.stream_text(summary_messages, temperature=0.3):
                                 yield {"event": "token", "data": {"text": piece}}
                             yield {"event": "done", "data": {"model": self.client.active_model}}
