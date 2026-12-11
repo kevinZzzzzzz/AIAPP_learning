@@ -1,0 +1,658 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.errorBanner {
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fecaca;
+  font-size: 13px;
+}
+
+.okBanner {
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #a7f3d0;
+  font-size: 13px;
+}
+
+.kpiRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.kpiCard {
+  background: $bg-panel;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: $text-muted;
+}
+
+.kpiValue {
+  font-size: 22px;
+  color: $text-main;
+}
+
+.kpiSub {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: 410px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .kpiRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mainGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leftCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: $bg-panel;
+  border: 1px solid $border-color;
+  border-radius: $radius-card;
+  padding: 16px 18px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+}
+
+.tip {
+  font-size: 11.5px;
+  color: $text-muted;
+}
+
+.inputArea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid $border-color;
+  background: $bg-code;
+  color: $text-main;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  outline: none;
+  &:focus {
+    border-color: $accent-blue;
+  }
+}
+
+.btnRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.primaryBtn {
+  flex: 1;
+  cursor: pointer;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f8cff, #06b6d4);
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.stopBtn {
+  cursor: pointer;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+
+.presetList {
+  margin-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subTitle {
+  font-size: 12px;
+  color: $text-muted;
+  margin-bottom: 2px;
+}
+
+.presetBtn {
+  text-align: left;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(38, 53, 93, 0.9);
+  background: $bg-panel-sub;
+  color: #dbeafe;
+  font-size: 12px;
+  transition: 0.15s;
+  &:hover:not(:disabled) {
+    border-color: $accent-cyan;
+    background: rgba(79, 140, 255, 0.15);
+  }
+}
+
+.mcpList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcpItem {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+}
+
+.mcpDisabled {
+  opacity: 0.58;
+  border-style: dashed;
+}
+
+.mcpTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mcpTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mcpMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 11px;
+  code {
+    color: $accent-cyan;
+  }
+}
+
+.transportBadge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-size: 10.5px;
+}
+
+.toggleBtn {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.toggleOn {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.toggleOff {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.mcpDesc {
+  font-size: 11.8px;
+  color: $text-muted;
+  margin: 6px 0 8px;
+  line-height: 1.45;
+}
+
+.toolChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.toolChip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: $bg-code;
+  color: #93c5fd;
+  border: 1px solid rgba(79, 140, 255, 0.25);
+}
+
+.ghostBtn {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid $border-color;
+  color: $accent-cyan;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+.ingestBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.textInput,
+.smallArea {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid $border-color;
+  background: $bg-code;
+  color: $text-main;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.smallArea {
+  min-height: 62px;
+}
+
+.sopMiniList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sopMiniItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.docBadge {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(167, 139, 250, 0.2);
+  color: #ddd6fe;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.histItem {
+  cursor: pointer;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: $bg-panel-sub;
+  margin-bottom: 6px;
+  &:hover {
+    border: 1px solid $accent-blue;
+  }
+}
+
+.histQ {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.histMeta {
+  font-size: 11px;
+  color: $text-muted;
+  margin-top: 2px;
+}
+
+.planReason {
+  font-size: 12px;
+  color: $accent-cyan;
+}
+
+.agentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .agentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agentCard {
+  padding: 12px;
+  border-radius: 10px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+  transition: 0.2s;
+}
+
+.st_running {
+  border-color: $accent-cyan;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+}
+
+.st_done {
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.st_disabled {
+  border-color: rgba(239, 68, 68, 0.5);
+  opacity: 0.7;
+}
+
+.agentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.agentName {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.statusPill {
+  font-size: 11px;
+  color: $accent-cyan;
+}
+
+.scopeLine {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: $text-muted;
+  code {
+    color: #93c5fd;
+    margin-left: 4px;
+  }
+}
+
+.scopedTools {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #6ee7b7;
+}
+
+.agentTask {
+  margin-top: 6px;
+  font-size: 11.8px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.agentSummary {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(147, 164, 204, 0.2);
+  font-size: 11.5px;
+  color: #93c5fd;
+  line-height: 1.45;
+}
+
+.traceBox {
+  margin-top: 12px;
+  max-height: 185px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traceRow {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: $bg-code;
+  border: 1px solid rgba(38, 53, 93, 0.8);
+  font-size: 12px;
+}
+
+.traceErr {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.traceHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rpcTag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(79, 140, 255, 0.16);
+  color: $accent-cyan;
+}
+
+.traceDetail {
+  margin-top: 3px;
+  font-size: 11.3px;
+  color: $text-muted;
+  word-break: break-all;
+}
+
+.approvalList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.approvalCard {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+}
+
+.apPending {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.apTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.apId {
+  font-family: monospace;
+  font-size: 11.5px;
+  color: $accent-cyan;
+  margin-right: 8px;
+}
+
+.apTarget {
+  font-size: 13px;
+  margin-right: 8px;
+}
+
+.riskTag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.apStatus {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ap_PENDING {
+  color: #fbbf24;
+}
+.ap_APPROVED {
+  color: #34d399;
+}
+.ap_REJECTED {
+  color: #f87171;
+}
+
+.apReason {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.apActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.approveBtn,
+.rejectBtn {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.approveBtn {
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.rejectBtn {
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+}
+
+.dualRow {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .dualRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chartTabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tabBtn {
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid $border-color;
+  background: $bg-code;
+  color: $text-muted;
+  font-size: 11.5px;
+}
+
+.tabActive {
+  border-color: $accent-cyan;
+  color: $accent-cyan;
+}
+
+.sqlPre {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: $bg-code;
+  color: #67e8f9;
+  font-size: 11.2px;
+  overflow-x: auto;
+}
+
+.ragList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ragCard {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: $bg-panel-sub;
+  border: 1px solid $border-color;
+  transition: 0.2s;
+}
+
+.ragHighlight {
+  border-color: #a78bfa;
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.35);
+  background: rgba(167, 139, 250, 0.12);
+}
+
+.ragTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.rrfScore {
+  font-size: 11px;
+  color: $accent-cyan;
+}
+
+.ragContent {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+

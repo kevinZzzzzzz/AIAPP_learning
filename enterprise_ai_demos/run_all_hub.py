@@ -53,7 +53,7 @@ PORTAL_HTML = """<!DOCTYPE html>
   .wrap { max-width: 1160px; margin: 0 auto; padding: 52px 24px; }
   h1 { font-size: 29px; margin: 0 0 10px; }
   .sub { color: #9ca3af; font-size: 14.5px; margin-bottom: 34px; line-height: 1.65; }
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .card {
     background: rgba(17, 24, 39, 0.92); border: 1px solid #374151; border-radius: 16px;
     padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
@@ -136,6 +136,23 @@ PORTAL_HTML = """<!DOCTYPE html>
         <a class="sub-btn" href="http://127.0.0.1:8003" target="_blank">查看后端 API 状态 (:8003)</a>
       </div>
     </div>
+
+    <div class="card">
+      <div>
+        <span class="tag">FE :8884 · BE :8004</span>
+        <h2>🌐 NexusFlow · MCP 多智能体中枢</h2>
+        <p>装饰器工具注册表 + 真实 <code>stdio JSON-RPC 2.0</code> MCP 子进程 + Supervisor 调度 3 大最小权限专职 Agent。</p>
+        <ul>
+          <li>支持在线热插拔开关 MCP Server（零 <code>if/elif</code> 路由）</li>
+          <li>ERP 只读分析图表 + Hybrid RAG 溯源 + 多轮会话记忆</li>
+          <li>Human-in-the-Loop 高危调拨/赔付人工审批落库闭环</li>
+        </ul>
+      </div>
+      <div class="btn-group">
+        <a class="btn" href="http://localhost:8884" target="_blank" style="background:linear-gradient(135deg,#6366f1,#22d3ee)">打开 React 协同指挥台 (:8884) ↗</a>
+        <a class="sub-btn" href="http://127.0.0.1:8004" target="_blank">查看后端 API 状态 (:8004)</a>
+      </div>
+    </div>
   </div>
 </div>
 </body>
@@ -154,6 +171,7 @@ def _spawn_frontends() -> List[subprocess.Popen]:
         ROOT / "01_nl2sql_bi_copilot" / "frontend",
         ROOT / "02_hybrid_rag_ops_desk" / "frontend",
         ROOT / "03_multi_agent_pr_guardian" / "frontend",
+        ROOT / "04_mcp_multi_agent_nexus" / "frontend",
     ]
     procs: List[subprocess.Popen] = []
     cmd = [pkg_mgr, "run", "dev"]
@@ -166,6 +184,7 @@ async def main(use_mock: bool = False, with_fe: bool = False) -> None:
     m1 = _load_module("bi_app", ROOT / "01_nl2sql_bi_copilot" / "backend" / "app.py")
     m2 = _load_module("ops_app", ROOT / "02_hybrid_rag_ops_desk" / "backend" / "app.py")
     m3 = _load_module("helm_app", ROOT / "03_multi_agent_pr_guardian" / "backend" / "app.py")
+    m4 = _load_module("nexus_app", ROOT / "04_mcp_multi_agent_nexus" / "backend" / "app.py")
 
     portal = MiniApp("Enterprise AI 总控门户")
     portal.set_html(PORTAL_HTML)
@@ -173,6 +192,7 @@ async def main(use_mock: bool = False, with_fe: bool = False) -> None:
     app1 = m1.build_web_app(use_mock=use_mock)
     app2 = m2.build_web_app(use_mock=use_mock)
     app3 = m3.build_web_app(use_mock=use_mock)
+    app4 = m4.build_web_app(use_mock=use_mock)
 
     fe_procs = _spawn_frontends() if with_fe else []
 
@@ -183,8 +203,9 @@ async def main(use_mock: bool = False, with_fe: bool = False) -> None:
     print("   📊 项目1 ChatBI : 后端 API http://127.0.0.1:8001 | 前端 http://localhost:8881")
     print("   🎧 项目2 RAG工单: 后端 API http://127.0.0.1:8002 | 前端 http://localhost:8882")
     print("   🛡️  项目3 多Agent: 后端 API http://127.0.0.1:8003 | 前端 http://localhost:8883")
+    print("   🌐 项目4 MCP中枢: 后端 API http://127.0.0.1:8004 | 前端 http://localhost:8884")
     if not with_fe:
-        print("   💡 提示：可加 `--with-fe` 参数一键同时启动 3 个 React 前端，或分别在 frontend 目录执行 `pnpm dev`")
+        print("   💡 提示：可加 `--with-fe` 参数一键同时启动 4 个 React 前端，或分别在 frontend 目录执行 `pnpm dev`")
     print("=" * 78)
 
     try:
@@ -193,6 +214,7 @@ async def main(use_mock: bool = False, with_fe: bool = False) -> None:
             app1.serve(port=8001),
             app2.serve(port=8002),
             app3.serve(port=8003),
+            app4.serve(port=8004),
         )
     finally:
         for p in fe_procs:

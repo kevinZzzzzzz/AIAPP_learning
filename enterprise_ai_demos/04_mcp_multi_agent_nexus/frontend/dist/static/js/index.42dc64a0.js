@@ -1,0 +1,1 @@
+import{j as e,L as s}from"./vendor.f6f6670a.js";const o=()=>e.jsxs("div",{style:{padding:60,textAlign:"center"},children:[e.jsx("h2",{children:"404 · 页面不存在"}),e.jsx("p",{style:{marginTop:12},children:e.jsx(s,{to:"/home",style:{color:"#4f8cff"},children:"返回 NexusFlow 协同指挥台"})})]});export{o as default};

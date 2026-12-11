@@ -483,7 +483,7 @@ def _build_offline_mock():
         )
     return responder
 
-
+# 大模型决策、数据库只读查询、实时天气查询、SQL 错误自愈、以及 SSE 流式报告生成
 class DataPulseAgent:
     def __init__(self, use_mock: bool = False):
         init_bi_database()
@@ -617,21 +617,6 @@ class DataPulseAgent:
                                 "content": f"SQL 执行失败: {exec_res['error']}。请检查表名/列名并修正 SQL 重试。",
                             }
                         )
-                elif tc.name == "get_city_weather":
-                    city = str(args.get("city") or "上海")
-                    date = str(args.get("date") or "今天")
-                    yield {
-                        "event": "step",
-                        "data": {"step": step_idx + 1, "tool": tc.name, "title": f"查询 {city} ({date}) 的天气信息"},
-                    }
-                    weather_res = get_weather_info(city=city, date=date)
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc.id,
-                            "content": json.dumps(weather_res, ensure_ascii=False),
-                        }
-                    )
                 else:
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": f"未知工具: {tc.name}"})
 
