@@ -8,7 +8,7 @@
    - 支持前端动态热插拔（随时启用/禁用任意 MCP Server，观察 Agent 权限隔离与优雅降级）。
 2. Supervisor + 3 大专职 Agent 协同（Multi-Agent & Scoped Tools）：
    - `Supervisor`（总控规划路由）：结合多轮会话记忆（Session Memory）拆解子任务，动态激活所需专家。
-   - `data_analyst`（数据洞察专家）：仅挂载 `mcp-erp-sqlite`（物理只读 `mode=ro` + SQL 安全护栏 + Generative UI 图表）。
+   - `data_analyst`（数据洞察专家）：仅挂载 `mcp-erp-mysql`（MySQL `READ ONLY` 只读事务隔离 + SQL 安全护栏 + Generative UI 图表）。
    - `knowledge_rag`（合规知识专家）：仅挂载 `mcp-knowledge-rag`（BM25 + Bi-gram 向量 RRF 混合检索 + `[DOC-xx]` 溯源）。
    - `ops_executor`（供应链执行专家）：仅挂载 `mcp-ops-stdio`（真实子进程通信 + Human-in-the-Loop 高危动作人工审批）。
 3. 并发执行与实时 SSE 全链路遥测：
@@ -20,9 +20,8 @@ import argparse
 import asyncio
 import json
 import math
-import random
+import os
 import re
-import sqlite3
 import sys
 from collections import Counter
 from datetime import datetime
@@ -34,160 +33,25 @@ sys.path.insert(0, str(BASE_DIR))
 sys.path.insert(0, str(BASE_DIR.parent.parent))
 
 from common import DeepSeekClient, LLMResponse, MiniApp, ToolCallItem  # noqa: E402
+from db_mysql import (  # noqa: E402
+    fetch_all,
+    fetch_limited_with_columns,
+    get_mysql_dsn_display,
+    init_nexus_database,
+    mysql_cursor,
+    normalize_row,
+)
 from mcp_hub import InProcessMCPServer, MCPHub, StdioMCPClientConnection  # noqa: E402
 
-DB_PATH = BASE_DIR / "nexus_enterprise.db"
 STDIO_SERVER_SCRIPT = BASE_DIR / "mcp_servers" / "ops_stdio_server.py"
 
 
-# ======================== 1. 初始化企业经营数据库、知识库与审批表 ========================
-
-INITIAL_SOPS = [
-    (
-        "DOC-01",
-        "极端天气与物流履约 SLA 应急赔付规范",
-        "供应链与客诉合规",
-        "当区域分拨中心因暴雨/台风导致订单预计延误超过 12 小时（SLA 高风险）时：针对 VIP 客户每单发放 200 元算力/配件赔付代金券；"
-        "单批次赔付预算超过 5000 元属于 HIGH 高风险资金操作，必须提交 Human-in-the-Loop 审批单，严禁系统自动划扣。",
-    ),
-    (
-        "DOC-02",
-        "安全库存红线与跨仓紧急调拨 SOP",
-        "仓储调拨管理",
-        "各城市核心仓的 AI 硬件（如 DeepEdge 推理服务器、VisionGlass 终端）当前库存低于安全库存（safety_stock）80% 或出现缺货积压单时，"
-        "可从邻近高库存中心仓（上海华东总仓/杭州仓）发起跨仓紧急调拨（emergency_transfer），调拨量建议补足至安全库存的 1.5 倍，须经人工审批确认。",
-    ),
-    (
-        "DOC-03",
-        "企业云订阅续费率与大客户流失预警机制",
-        "商业增长运营",
-        "企业云订阅毛利率高达 75%，若某城市连续两月退单率高于 8% 或履约超时单激增，客户成功团队需在 24 小时内立项 P0 级客诉跟进工单，"
-        "并联合解决方案架构师提供免费上门私有化巡检。",
-    ),
-    (
-        "DOC-04",
-        "MCP 插件权限最小化与数据安全红线",
-        "AI 安全治理",
-        "企业内部所有 AI Agent 必须遵循最小权限原则（Least Privilege）：数据分析 Agent 仅授予 SQLite mode=ro 物理只读连接；"
-        "任何修改库存、发放资金券或创建 P0 事故单的工具必须隔离在独立运维 MCP 服务中，并强制接入人工审批闭环。",
-    ),
-]
-
-
-def init_nexus_database(db_path: Path = DB_PATH) -> Dict[str, int]:
-    """初始化 ERP 经营指标表、区域仓储库存表、SOP 知识库表与 HITL 人工审批表"""
-    conn = sqlite3.connect(str(db_path))
-    cur = conn.cursor()
-    cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='regional_orders'")
-    if not cur.fetchone():
-        cur.executescript(
-            """
-            CREATE TABLE regional_orders (
-                id INTEGER PRIMARY KEY,
-                order_month TEXT NOT NULL,      -- YYYY-MM
-                city TEXT NOT NULL,             -- 上海 / 深圳 / 北京 / 杭州 / 广州 / 成都
-                category TEXT NOT NULL,         -- AI推理硬件 / 企业云订阅 / 智能协作终端
-                customer_tier TEXT NOT NULL,    -- VIP / Enterprise / Standard
-                status TEXT NOT NULL,           -- completed / delayed / refunded
-                revenue REAL NOT NULL,
-                profit REAL NOT NULL
-            );
-
-            CREATE TABLE warehouse_inventory (
-                id INTEGER PRIMARY KEY,
-                city TEXT NOT NULL,
-                sku_name TEXT NOT NULL,
-                category TEXT NOT NULL,
-                stock_qty INTEGER NOT NULL,
-                safety_stock INTEGER NOT NULL,
-                backlog_orders INTEGER NOT NULL
-            );
-
-            CREATE TABLE sop_documents (
-                doc_id TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                category TEXT NOT NULL,
-                content TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            );
-
-            CREATE TABLE hitl_approvals (
-                id TEXT PRIMARY KEY,
-                action_type TEXT NOT NULL,
-                target TEXT NOT NULL,
-                amount_or_qty REAL NOT NULL,
-                reason TEXT NOT NULL,
-                risk_level TEXT NOT NULL,
-                status TEXT NOT NULL,           -- PENDING / APPROVED / REJECTED
-                created_at TEXT NOT NULL,
-                decided_at TEXT
-            );
-            """
-        )
-
-        rng = random.Random(202604)
-        cities = ["上海", "深圳", "北京", "杭州", "广州", "成都"]
-        city_w = [0.25, 0.24, 0.20, 0.13, 0.10, 0.08]
-        cats = [
-            ("AI推理硬件", 6800.0, 0.42),
-            ("企业云订阅", 15800.0, 0.76),
-            ("智能协作终端", 1999.0, 0.50),
-        ]
-        months = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
-        tiers = ["VIP", "Enterprise", "Standard"]
-
-        orders_rows = []
-        oid = 1
-        for m_idx, m in enumerate(months):
-            for _ in range(42 + m_idx * 10):
-                city = rng.choices(cities, weights=city_w, k=1)[0]
-                cat_name, base_price, margin = rng.choice(cats)
-                tier = rng.choices(tiers, weights=[0.28, 0.37, 0.35], k=1)[0]
-                # 刻意在深圳制造较高的 delayed 履约延迟单，便于多 Agent 联动发现异常
-                if city == "深圳":
-                    status = rng.choices(["completed", "delayed", "refunded"], weights=[0.72, 0.21, 0.07], k=1)[0]
-                else:
-                    status = rng.choices(["completed", "delayed", "refunded"], weights=[0.89, 0.05, 0.06], k=1)[0]
-                qty = rng.randint(1, 4)
-                rev = round(base_price * qty * rng.uniform(0.9, 1.15), 2)
-                prof = round(rev * margin, 2)
-                orders_rows.append((oid, m, city, cat_name, tier, status, rev, prof))
-                oid += 1
-
-        cur.executemany("INSERT INTO regional_orders VALUES (?, ?, ?, ?, ?, ?, ?, ?)", orders_rows)
-
-        inv_rows = [
-            (1, "上海", "DeepEdge AI 推理服务器 X1", "AI推理硬件", 145, 60, 2),
-            (2, "深圳", "DeepEdge AI 推理服务器 X1", "AI推理硬件", 18, 65, 29),
-            (3, "北京", "DeepEdge AI 推理服务器 X1", "AI推理硬件", 72, 55, 4),
-            (4, "杭州", "VisionGlass 智能协作终端", "智能协作终端", 210, 80, 0),
-            (5, "深圳", "VisionGlass 智能协作终端", "智能协作终端", 34, 75, 19),
-            (6, "广州", "VisionGlass 智能协作终端", "智能协作终端", 64, 60, 6),
-        ]
-        cur.executemany("INSERT INTO warehouse_inventory VALUES (?, ?, ?, ?, ?, ?, ?)", inv_rows)
-
-        now_str = "2026-12-01 09:00:00"
-        cur.executemany(
-            "INSERT INTO sop_documents VALUES (?, ?, ?, ?, ?)",
-            [(d[0], d[1], d[2], d[3], now_str) for d in INITIAL_SOPS],
-        )
-        conn.commit()
-
-    counts = {
-        t: cur.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-        for t in ("regional_orders", "warehouse_inventory", "sop_documents", "hitl_approvals")
-    }
-    conn.close()
-    return counts
-
-
-# ======================== 2. 混合检索 Hybrid RAG 引擎（BM25 + Bi-gram 向量 RRF） ========================
+# ======================== 1. 混合检索 Hybrid RAG 引擎（MySQL 持久化 + BM25/向量 RRF） ========================
 
 class HybridKnowledgeEngine:
-    """零外部依赖的企业制度混合检索引擎：结合词项匹配（BM25）与字符 Bi-gram 语义向量余弦相似度，通过 RRF 融合排序"""
+    """基于本地 MySQL `sop_documents` 表的企业制度混合检索引擎：结合词项匹配（BM25）与字符 Bi-gram 向量余弦相似度，通过 RRF 融合排序"""
 
-    def __init__(self, db_path: Path = DB_PATH):
-        self.db_path = db_path
+    def __init__(self):
         self.docs: List[Dict[str, str]] = []
         self.doc_tokens: List[List[str]] = []
         self.doc_vecs: List[Counter] = []
@@ -204,12 +68,10 @@ class HybridKnowledgeEngine:
         return en_words + zh_chars + zh_bigrams
 
     def reload(self) -> None:
-        conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute("SELECT doc_id, title, category, content, updated_at FROM sop_documents ORDER BY doc_id").fetchall()
-        conn.close()
-
-        self.docs = [dict(r) for r in rows]
+        self.docs = fetch_all(
+            "SELECT doc_id, title, category, content, updated_at FROM sop_documents ORDER BY doc_id",
+            readonly=True,
+        )
         self.doc_tokens = [self._tokenize(f"{d['title']} {d['category']} {d['content']}") for d in self.docs]
         n_docs = max(len(self.docs), 1)
         self.avg_dl = sum(len(t) for t in self.doc_tokens) / n_docs if self.doc_tokens else 1.0
@@ -278,25 +140,30 @@ class HybridKnowledgeEngine:
         return fused[: max(1, min(top_k, 5))]
 
     def ingest_doc(self, title: str, category: str, content: str) -> Dict[str, Any]:
-        conn = sqlite3.connect(str(self.db_path))
-        cur = conn.cursor()
-        count = cur.execute("SELECT COUNT(*) FROM sop_documents").fetchone()[0]
-        doc_id = f"DOC-{count + 1:02d}"
-        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        cur.execute(
-            "INSERT INTO sop_documents VALUES (?, ?, ?, ?, ?)",
-            (doc_id, title.strip(), category.strip() or "自定义制度", content.strip(), now_str),
-        )
-        conn.commit()
-        conn.close()
+        with mysql_cursor(readonly=False) as cur:
+            cur.execute("SELECT COUNT(*) AS cnt FROM sop_documents")
+            count = int((cur.fetchone() or {}).get("cnt", 0))
+            doc_id = f"DOC-{count + 1:02d}"
+            # 防止手动在 DBeaver 删除中间行后主键冲突
+            cur.execute("SELECT 1 FROM sop_documents WHERE doc_id = %s", (doc_id,))
+            while cur.fetchone():
+                count += 1
+                doc_id = f"DOC-{count + 1:02d}"
+                cur.execute("SELECT 1 FROM sop_documents WHERE doc_id = %s", (doc_id,))
+
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            cur.execute(
+                "INSERT INTO sop_documents (doc_id, title, category, content, updated_at) VALUES (%s, %s, %s, %s, %s)",
+                (doc_id, title.strip(), category.strip() or "自定义制度", content.strip(), now_str),
+            )
         self.reload()
         return {"doc_id": doc_id, "title": title, "category": category, "total_docs": len(self.docs)}
 
 
-# ======================== 3. SQL 安全护栏与构建 3 大 MCP Servers ========================
+# ======================== 2. MySQL 安全护栏与构建 3 大 MCP Servers ========================
 
 FORBIDDEN_SQL_RE = re.compile(
-    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|REPLACE|TRUNCATE|ATTACH|DETACH|PRAGMA|CREATE|VACUUM)\b",
+    r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|REPLACE|TRUNCATE|CREATE|GRANT|REVOKE|SET|CALL|HANDLER|LOAD_FILE|OUTFILE|DUMPFILE|SLEEP|BENCHMARK)\b",
     re.IGNORECASE,
 )
 
@@ -320,37 +187,38 @@ def build_enterprise_mcp_hub(rag_engine: HybridKnowledgeEngine) -> MCPHub:
     """构建并挂载 3 个独立的 MCP Server（2 个进程内高速 Server + 1 个真实 stdio 子进程 Server）"""
     hub = MCPHub()
 
-    # ---------- MCP Server 1: ERP 只读经营数据服务 ----------
+    # ---------- MCP Server 1: ERP 只读经营数据服务 (MySQL) ----------
     erp_srv = InProcessMCPServer(
-        server_id="mcp-erp-sqlite",
-        title="ERP 经营与仓储数据服务",
-        description="提供 regional_orders 与 warehouse_inventory 物理只读 SQL 查询及图表规格生成",
+        server_id="mcp-erp-mysql",
+        title="ERP 经营与仓储数据服务 (MySQL)",
+        description="提供 MySQL regional_orders 与 warehouse_inventory 只读事务 SQL 查询及图表规格生成",
     )
 
     @erp_srv.tool(
         name="inspect_erp_schema",
-        description="查看 ERP 数据库中经营订单表与仓储库存表的 DDL 字段结构及 2 行真实采样数据。",
+        description="查看 MySQL ERP 数据库中经营订单表与仓储库存表的 DDL 字段结构（SHOW CREATE TABLE）及 2 行真实采样数据。",
         parameters={"type": "object", "properties": {}},
     )
     def inspect_erp_schema(_: Dict[str, Any]) -> Dict[str, Any]:
-        conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-        cur = conn.cursor()
         parts = []
-        for tname in ("regional_orders", "warehouse_inventory"):
-            ddl = cur.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (tname,)).fetchone()[0]
-            sample = cur.execute(f"SELECT * FROM {tname} LIMIT 2").fetchall()
-            cols = [d[0] for d in cur.description]
-            parts.append(f"表 `{tname}`:\n{ddl}\n列: {cols} -> 采样: {sample}")
-        conn.close()
+        with mysql_cursor(readonly=True) as cur:
+            for tname in ("regional_orders", "warehouse_inventory"):
+                cur.execute(f"SHOW CREATE TABLE `{tname}`")
+                ddl_row = cur.fetchone() or {}
+                ddl = ddl_row.get("Create Table") or next(iter(ddl_row.values()), "")
+                cur.execute(f"SELECT * FROM `{tname}` LIMIT 2")
+                sample = [normalize_row(dict(r)) for r in (cur.fetchall() or [])]
+                cols = list(sample[0].keys()) if sample else [d[0] for d in (cur.description or [])]
+                parts.append(f"MySQL 表 `{tname}`:\n{ddl}\n列: {cols} -> 采样: {sample}")
         return {"schema_summary": "\n\n".join(parts)}
 
     @erp_srv.tool(
         name="query_erp_sql",
-        description="对 regional_orders 或 warehouse_inventory 执行只读 SELECT 查询，并声明前端可视化图表规格。",
+        description="对 MySQL 中的 regional_orders 或 warehouse_inventory 执行只读 SELECT 查询，并声明前端可视化图表规格。",
         parameters={
             "type": "object",
             "properties": {
-                "sql": {"type": "string", "description": "SQLite 只读 SELECT 语句"},
+                "sql": {"type": "string", "description": "MySQL 语法的只读 SELECT 语句（字符串拼接请使用 CONCAT 而非 ||）"},
                 "chart_type": {"type": "string", "enum": ["bar", "line", "donut", "table"], "description": "图表形态"},
                 "chart_title": {"type": "string", "description": "图表标题"},
                 "x_key": {"type": "string", "description": "横轴字段别名"},
@@ -360,14 +228,9 @@ def build_enterprise_mcp_hub(rag_engine: HybridKnowledgeEngine) -> MCPHub:
         },
     )
     def query_erp_sql(args: Dict[str, Any]) -> Dict[str, Any]:
-        conn = None
         try:
             safe_sql = validate_readonly_sql(str(args.get("sql") or ""))
-            conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-            conn.row_factory = sqlite3.Row
-            cur = conn.cursor()
-            rows = [dict(r) for r in cur.execute(safe_sql).fetchmany(40)]
-            cols = [d[0] for d in cur.description] if cur.description else []
+            cols, rows = fetch_limited_with_columns(safe_sql, max_rows=40, readonly=True)
             x_key = str(args.get("x_key") or (cols[0] if cols else ""))
             y_key = str(args.get("y_key") or (cols[1] if len(cols) > 1 else (cols[0] if cols else "")))
             return {
@@ -384,9 +247,6 @@ def build_enterprise_mcp_hub(rag_engine: HybridKnowledgeEngine) -> MCPHub:
             }
         except Exception as exc:
             return {"ok": False, "sql": str(args.get("sql") or ""), "error": str(exc)}
-        finally:
-            if conn:
-                conn.close()
 
     # ---------- MCP Server 2: Hybrid RAG 企业知识合规服务 ----------
     rag_srv = InProcessMCPServer(
@@ -434,11 +294,11 @@ AGENT_PROFILES: Dict[str, Dict[str, Any]] = {
         "id": "data_analyst",
         "name": "DataAnalyst 数据洞察专家",
         "icon": "📊",
-        "allowed_servers": ["mcp-erp-sqlite"],
+        "allowed_servers": ["mcp-erp-mysql"],
         "system_prompt": (
-            "你是专职 ERP 数据洞察专家，仅拥有 `mcp-erp-sqlite` 下的只读数据工具。\n"
-            "1. 先调用 `inspect_erp_schema` 了解 `regional_orders` 与 `warehouse_inventory` 表结构。\n"
-            "2. 再调用 `query_erp_sql` 查询真实数据并指定合适的图表规格（bar/line/donut/table）。若 SQL 报错请根据错误修正重写。\n"
+            "你是专职 ERP 数据洞察专家，仅拥有 `mcp-erp-mysql` 下的 MySQL 只读数据工具。\n"
+            "1. 先调用 `inspect_erp_schema` 了解 MySQL 中 `regional_orders` 与 `warehouse_inventory` 表结构。\n"
+            "2. 再调用 `query_erp_sql` 编写标准 MySQL SELECT 语句查询真实数据（注意字符串拼接用 `CONCAT`）并指定合适的图表规格（bar/line/donut/table）。若 SQL 报错请根据错误修正重写。\n"
             "3. 拿到结果后用 3~4 句简明扼要的话汇报核心数字发现，严禁编造数字。"
         ),
     },
@@ -499,7 +359,7 @@ def _build_offline_mock():
             if len(tool_msgs) == 1:
                 if "库存" in user_text or "缺货" in user_text or "调拨" in user_text:
                     args = {
-                        "sql": "SELECT city || '-' || substr(sku_name, 1, 8) AS item, stock_qty, safety_stock, backlog_orders FROM warehouse_inventory ORDER BY backlog_orders DESC",
+                        "sql": "SELECT CONCAT(city, '-', SUBSTRING(sku_name, 1, 8)) AS item, stock_qty, safety_stock, backlog_orders FROM warehouse_inventory ORDER BY backlog_orders DESC",
                         "chart_type": "bar",
                         "chart_title": "各城市核心仓当前库存 vs 积压缺货订单数",
                         "x_key": "item",
@@ -826,47 +686,41 @@ class NexusOrchestrator:
 # ======================== 5. HITL 审批管理与前后端分离 REST + SSE 服务 ========================
 
 def list_hitl_approvals(limit: int = 12) -> List[Dict[str, Any]]:
-    conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    rows = conn.execute(
+    return fetch_all(
         "SELECT id, action_type, target, amount_or_qty, reason, risk_level, status, created_at, decided_at "
-        "FROM hitl_approvals ORDER BY created_at DESC LIMIT ?",
+        "FROM hitl_approvals ORDER BY created_at DESC LIMIT %s",
         (limit,),
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+        readonly=True,
+    )
 
 
 def decide_hitl_approval(action_id: str, decision: str) -> Dict[str, Any]:
     norm = "APPROVED" if decision.upper() == "APPROVED" else "REJECTED"
     decided_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
-    cur = conn.cursor()
-    row = cur.execute("SELECT * FROM hitl_approvals WHERE id = ?", (action_id,)).fetchone()
-    if not row:
-        conn.close()
-        return {"ok": False, "error": f"未找到审批单: {action_id}"}
-    cur.execute(
-        "UPDATE hitl_approvals SET status = ?, decided_at = ? WHERE id = ?",
-        (norm, decided_at, action_id),
-    )
-    # 若批准了跨仓紧急调拨且目标涉及深圳仓，则真实联动更新深圳仓库存，体现业务闭环！
-    effect_msg = "已驳回该高风险操作提案，未发生资金或库存变更。"
-    if norm == "APPROVED":
-        if row["action_type"] == "emergency_transfer":
-            qty = int(row["amount_or_qty"])
-            cur.execute(
-                "UPDATE warehouse_inventory SET stock_qty = stock_qty + ? WHERE city = '深圳' AND id = 2",
-                (qty,),
-            )
-            effect_msg = f"审批通过！已从华东总仓向 `{row['target']}` 调拨 +{qty} 台库存并写入 ERP 数据库。"
-        elif row["action_type"] == "compensation_voucher":
-            effect_msg = f"审批通过！已向 `{row['target']}` 正式签发总计 ¥{row['amount_or_qty']} 履约关怀代金券。"
-        else:
-            effect_msg = f"审批通过！P0 级事故督办单 `{action_id}` 已正式派发至区域负责人。"
-    conn.commit()
-    conn.close()
+    with mysql_cursor(readonly=False) as cur:
+        cur.execute("SELECT * FROM hitl_approvals WHERE id = %s", (action_id,))
+        raw_row = cur.fetchone()
+        if not raw_row:
+            return {"ok": False, "error": f"未找到审批单: {action_id}"}
+        row = normalize_row(dict(raw_row))
+        cur.execute(
+            "UPDATE hitl_approvals SET status = %s, decided_at = %s WHERE id = %s",
+            (norm, decided_at, action_id),
+        )
+        # 若批准了跨仓紧急调拨且目标涉及深圳仓，则真实联动更新 MySQL 深圳仓库存（可在 DBeaver 实时刷新验证）
+        effect_msg = "已驳回该高风险操作提案，未发生资金或库存变更。"
+        if norm == "APPROVED":
+            if row["action_type"] == "emergency_transfer":
+                qty = int(row["amount_or_qty"])
+                cur.execute(
+                    "UPDATE warehouse_inventory SET stock_qty = stock_qty + %s WHERE city = '深圳' AND id = 2",
+                    (qty,),
+                )
+                effect_msg = f"审批通过！已从华东总仓向 `{row['target']}` 调拨 +{qty} 台库存并写入 MySQL 数据库。"
+            elif row["action_type"] == "compensation_voucher":
+                effect_msg = f"审批通过！已向 `{row['target']}` 正式签发总计 ¥{row['amount_or_qty']} 履约关怀代金券。"
+            else:
+                effect_msg = f"审批通过！P0 级事故督办单 `{action_id}` 已正式派发至区域负责人。"
     return {"ok": True, "action_id": action_id, "status": norm, "decided_at": decided_at, "effect": effect_msg}
 
 
@@ -895,8 +749,9 @@ BACKEND_STATUS_HTML = """<!DOCTYPE html>
 
 
 def build_web_app(use_mock: bool = False) -> MiniApp:
+    print(f"🗄️  正在连接并初始化本地 MySQL 数据库: {get_mysql_dsn_display()}")
     orchestrator = NexusOrchestrator(use_mock=use_mock)
-    app = MiniApp("NexusFlow MCP + 多智能体协同后端")
+    app = MiniApp("NexusFlow MCP + 多智能体协同后端 (MySQL)")
     app.set_html(BACKEND_STATUS_HTML)
 
     @app.get("/api/meta")
@@ -914,6 +769,7 @@ def build_web_app(use_mock: bool = False) -> MiniApp:
         ]
         return {
             "model": orchestrator.client.active_model,
+            "database": get_mysql_dsn_display(),
             "counts": counts,
             "mcp_servers": mcp_servers,
             "agents": agents,
@@ -990,11 +846,28 @@ async def run_cli_demo(use_mock: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="NexusFlow - MCP + Multi-Agent Enterprise Hub")
-    parser.add_argument("--cli", action="store_true", help="在终端运行多 Agent + stdio MCP 全链路自检")
-    parser.add_argument("--mock", action="store_true", help="使用离线模拟响应（免 API Key 验证全流程）")
+    parser = argparse.ArgumentParser(description="NexusFlow - MCP + Multi-Agent Enterprise Hub (MySQL)")
+    parser.add_argument("--cli", action="store_true", help="在终端运行多 Agent + stdio MCP + MySQL 全链路自检")
+    parser.add_argument("--mock", action="store_true", help="使用离线模拟 LLM 响应（数据库仍真实读写本地 MySQL）")
     parser.add_argument("--port", type=int, default=8004, help="Web API 服务监听端口 (默认 8004)")
+    parser.add_argument("--mysql-host", type=str, default=None, help="覆盖 MYSQL_HOST (默认 127.0.0.1)")
+    parser.add_argument("--mysql-port", type=int, default=None, help="覆盖 MYSQL_PORT (默认 3306)")
+    parser.add_argument("--mysql-user", type=str, default=None, help="覆盖 MYSQL_USER (默认 root)")
+    parser.add_argument("--mysql-password", type=str, default=None, help="覆盖 MYSQL_PASSWORD")
+    parser.add_argument("--mysql-db", type=str, default=None, help="覆盖 MYSQL_DATABASE (默认 nexus_enterprise)")
     args = parser.parse_args()
+
+    # 若通过命令行显式传参，同步写入环境变量，确保 stdio MCP 子进程也继承相同的 MySQL 连接配置
+    if args.mysql_host is not None:
+        os.environ["MYSQL_HOST"] = args.mysql_host
+    if args.mysql_port is not None:
+        os.environ["MYSQL_PORT"] = str(args.mysql_port)
+    if args.mysql_user is not None:
+        os.environ["MYSQL_USER"] = args.mysql_user
+    if args.mysql_password is not None:
+        os.environ["MYSQL_PASSWORD"] = args.mysql_password
+    if args.mysql_db is not None:
+        os.environ["MYSQL_DATABASE"] = args.mysql_db
 
     if args.cli:
         asyncio.run(run_cli_demo(use_mock=args.mock))

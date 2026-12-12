@@ -301,7 +301,7 @@ const Home: React.FC = () => {
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>ERP 区域经营订单</span>
           <strong className={styles.kpiValue}>{counts.regional_orders}</strong>
-          <span className={styles.kpiSub}>SQLite mode=ro 只读隔离</span>
+          <span className={styles.kpiSub}>MySQL READ ONLY 只读隔离</span>
         </div>
         <div className={styles.kpiCard}>
           <span className={styles.kpiLabel}>SOP 合规知识文档</span>
@@ -420,7 +420,7 @@ const Home: React.FC = () => {
                   onChange={(e) => setNewSopContent(e.target.value)}
                 />
                 <button className={styles.primaryBtn} onClick={handleIngestSop}>
-                  立即写入 SQLite 并重建 RAG 索引
+                  立即写入 MySQL 并重建 RAG 索引
                 </button>
               </div>
             )}

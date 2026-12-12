@@ -9,14 +9,16 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-DB_PATH = Path(__file__).resolve().parent.parent / "nexus_enterprise.db"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+from db_mysql import mysql_cursor  # noqa: E402
 
 
 class StdioMCPServer:
@@ -170,18 +172,14 @@ def propose_ops_action(args: Dict[str, Any]) -> Dict[str, Any]:
     risk_level = str(args.get("risk_level") or "HIGH")
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    conn = sqlite3.connect(str(DB_PATH))
-    try:
-        conn.execute(
+    with mysql_cursor(readonly=False) as cur:
+        cur.execute(
             """
             INSERT INTO hitl_approvals (id, action_type, target, amount_or_qty, reason, risk_level, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?)
+            VALUES (%s, %s, %s, %s, %s, %s, 'PENDING', %s)
             """,
             (action_id, action_type, target, amount_or_qty, reason, risk_level, created_at),
         )
-        conn.commit()
-    finally:
-        conn.close()
 
     return {
         "action_id": action_id,
