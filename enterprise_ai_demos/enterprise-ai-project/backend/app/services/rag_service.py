@@ -1,10 +1,9 @@
 """
-企业级 Hybrid RAG 知识库服务（MySQL 原文存储 + SHA256 去重切片 + 部门权限前置过滤 Pre-filtering）
-==================================================================================================
-核心特性：
-1. 从 MySQL `kb_documents` + `kb_document_chunks` 加载生效切片，构建 BM25 + Bi-gram 向量 RRF 融合索引；
-2. **Pre-filtering 权限隔离**：检索时先按当前用户的 `role` 与 `dept_id` 过滤可见切片（普通 OPS 员工搜不到 FINANCE 财务机密文档）；
-3. **SHA-256 防重入库**：上传新文档时计算 `file_sha256` 防止重复入库，每个切片记录 `content_hash`。
+企业级 Hybrid RAG 知识库服务（MySQL 原文存储 + 父子层级回表 + SHA256 去重 + Pre-filtering 权限隔离）
+=====================================================================================================
+1. 小粒度子块（Chunk）参与 BM25 + Bi-gram 向量 RRF 精准匹配，命中后随路带回 `parent_content` 完整父章节上下文防断章取义；
+2. 检索前严格按 `user.role` 与 `dept_id` 执行标量前置过滤（Pre-filtering）；
+3. 入库时校验 `file_sha256` 防止重复向量化计费。
 """
 from __future__ import annotations
 
@@ -36,7 +35,7 @@ class EnterpriseRAGService:
         return en + zh + bigrams
 
     def reload_index(self) -> int:
-        """从 MySQL 读取所有 active 切片并重建内存混合检索索引"""
+        """从本地 MySQL 读取所有生效切片并重建内存混合检索索引"""
         with SessionLocal() as db:
             docs_map = {
                 d.doc_uid: d
@@ -58,11 +57,13 @@ class EnterpriseRAGService:
                     {
                         "chunk_uid": ch.chunk_uid,
                         "doc_uid": ch.doc_uid,
+                        "parent_chunk_uid": ch.parent_chunk_uid,
                         "title": parent_doc.title,
                         "category": parent_doc.category,
                         "dept_id": parent_doc.dept_id,
                         "section_path": ch.section_path or parent_doc.title,
                         "content": ch.content,
+                        "parent_content": ch.parent_content or ch.content,
                     }
                 )
 
@@ -91,18 +92,17 @@ class EnterpriseRAGService:
         return dot / (n1 * n2) if n1 and n2 else 0.0
 
     def search(self, query: str, user: CurrentUser, top_k: int = 3) -> List[Dict[str, Any]]:
-        """执行带部门权限 Pre-filtering 的 BM25 + 向量 RRF 混合检索"""
+        """执行带部门权限 Pre-filtering + 父子上下文回表的 BM25/向量 RRF 混合检索"""
         if not self.chunks:
             self.reload_index()
         if not self.chunks:
             return []
 
-        # 1. Pre-filtering 标量权限前置过滤：admin 可见全部部门，普通角色仅可见 ALL 与自身所在部门
-        allowed_indices: List[int] = []
-        for idx, ch in enumerate(self.chunks):
-            if user.role == "admin" or ch["dept_id"] in ("ALL", user.dept_id):
-                allowed_indices.append(idx)
-
+        allowed_indices = [
+            idx
+            for idx, ch in enumerate(self.chunks)
+            if user.role == "admin" or ch["dept_id"] in ("ALL", user.dept_id)
+        ]
         if not allowed_indices:
             return []
 
@@ -126,12 +126,20 @@ class EnterpriseRAGService:
             bm25_scores.append((idx, score))
             vec_scores.append((idx, self._cosine(q_vec, self.vecs_list[idx])))
 
+        # 过滤掉词项与余弦均为 0 的完全无关切片（防低分强行召回产生幻觉）
+        raw_signal = {
+            idx: bm25_dict + vec_dict
+            for (idx, bm25_dict), (_, vec_dict) in zip(bm25_scores, vec_scores)
+        }
+
         bm25_order = [idx for idx, _ in sorted(bm25_scores, key=lambda x: x[1], reverse=True)]
         vec_order = [idx for idx, _ in sorted(vec_scores, key=lambda x: x[1], reverse=True)]
 
         rrf_k = 20
         results: List[Dict[str, Any]] = []
         for idx in allowed_indices:
+            if raw_signal.get(idx, 0.0) <= 0.0:
+                continue
             r_b = bm25_order.index(idx) + 1
             r_v = vec_order.index(idx) + 1
             rrf = round(1.0 / (rrf_k + r_b) + 1.0 / (rrf_k + r_v), 4)
@@ -140,10 +148,12 @@ class EnterpriseRAGService:
                 {
                     "chunk_uid": ch["chunk_uid"],
                     "doc_uid": ch["doc_uid"],
+                    "parent_chunk_uid": ch["parent_chunk_uid"],
                     "title": ch["title"],
                     "dept_id": ch["dept_id"],
                     "section_path": ch["section_path"],
                     "content": ch["content"],
+                    "parent_excerpt": ch["parent_content"][:320],
                     "rrf_score": rrf,
                 }
             )
@@ -154,23 +164,19 @@ class EnterpriseRAGService:
     def list_documents(self, user: CurrentUser) -> List[Dict[str, Any]]:
         with SessionLocal() as db:
             docs = db.query(KBDocument).order_by(KBDocument.id.asc()).all()
-            output: List[Dict[str, Any]] = []
-            for d in docs:
-                accessible = user.role == "admin" or d.dept_id in ("ALL", user.dept_id)
-                output.append(
-                    {
-                        "doc_uid": d.doc_uid,
-                        "title": d.title,
-                        "category": d.category,
-                        "dept_id": d.dept_id,
-                        "chunk_count": d.chunk_count,
-                        "accessible": accessible,
-                    }
-                )
-            return output
+            return [
+                {
+                    "doc_uid": d.doc_uid,
+                    "title": d.title,
+                    "category": d.category,
+                    "dept_id": d.dept_id,
+                    "chunk_count": d.chunk_count,
+                    "accessible": user.role == "admin" or d.dept_id in ("ALL", user.dept_id),
+                }
+                for d in docs
+            ]
 
     def ingest_document(self, title: str, category: str, dept_id: str, content: str) -> Dict[str, Any]:
-        """计算 SHA-256 防重切分段落写入 MySQL，并实时热更新混合索引"""
         cleaned = content.strip()
         file_hash = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
 
@@ -188,9 +194,8 @@ class EnterpriseRAGService:
                 next_num += 1
                 doc_uid = f"DOC-{next_num:02d}"
 
-            paragraphs = [p.strip() for p in re.split(r"\n\s*\n", cleaned) if p.strip()]
-            if not paragraphs:
-                paragraphs = [cleaned]
+            paragraphs = [p.strip() for p in re.split(r"\n\s*\n", cleaned) if p.strip()] or [cleaned]
+            parent_uid = f"{doc_uid}_PARENT_FULL"
 
             db.add(
                 KBDocument(
@@ -210,9 +215,11 @@ class EnterpriseRAGService:
                     KBDocumentChunk(
                         chunk_uid=f"{doc_uid}_CHK_{i + 1:02d}",
                         doc_uid=doc_uid,
+                        parent_chunk_uid=parent_uid,
                         chunk_index=i + 1,
-                        section_path=f"{title.strip()} > 第{i + 1}段",
+                        section_path=f"{title.strip()} > 第{i + 1}节",
                         content=para,
+                        parent_content=cleaned,
                         token_count=max(10, int(len(para) * 0.65)),
                         content_hash=hashlib.sha256(para.encode("utf-8")).hexdigest(),
                         is_active=True,

@@ -1,47 +1,58 @@
-# 🏢 Enterprise AI Project —— 企业级 AI 全栈标准工程脚手架
+# 🏢 Enterprise AI Project —— 企业级 AI 全栈参考工程（本地 MySQL + DBeaver + MCP 双传输总线 + LLMOps）
 
-本项目严格按照《企业级 AI 应用开发全流程与从 0 到 1 搭建实战指南》中的**生产级分层目录规范**生成，不再使用手写教学版 `MiniApp`，而是全面采用企业主流生产技术栈构建端到端闭环。
-
----
-
-## 1. 核心架构与落地特性
-
-- **生产级 FastAPI 网关 (`app/main.py` & `app/api/v1/*`)**：内置 `lifespan` 生命周期连接池管理、官方 `CORSMiddleware`、自动 Swagger 接口文档 (`/docs`)、`X-Trace-Id` 链路追踪头与 `X-Accel-Buffering: no` 防 Nginx 缓冲流式推送。
-- **SQLAlchemy 2.0 读写/只读双连接池 + 7 张标准 MySQL 表 (`app/db/models.py` & `mysql.py`)**：
-  - 自动在本地 MySQL 创建 `enterprise_ai_prod` 库（可在 **DBeaver** 中直接刷新查看全部表与中文注释）；
-  - AI 基础设施 5 表：`ai_chat_sessions`、`ai_chat_messages`（含 `ui_payload` 图表 JSON 快照、`ttft_ms` 首字延迟与 `feedback_rating` 点赞/点踩）、`kb_documents`、`kb_document_chunks`（含 `content_hash` SHA-256 防重复向量化）、`ai_hitl_approvals`；
-  - Text-to-SQL 查询强制走独立 `ro_engine` 并开启 `SET SESSION TRANSACTION READ ONLY` 只读事务隔离。
-- **Redis 会话记忆与限流 (`app/db/redis.py`)**：支持多轮滑动窗口上下文与单用户分钟级频率限制（若本地未启动 Redis，自动无感降级为进程内缓存，零报错启动）。
-- **RBAC 角色鉴权 + RAG 部门权限前置过滤 (`app/core/security.py` & `app/services/rag_service.py`)**：
-  - 前端右上角支持一键切换 **`👑 Admin 管理员`** 与 **`👤 Analyst 业务员 (OPS部门)`**；
-  - `Analyst` 角色检索财务机密文档 `[DOC-03]` 时会被 Pre-filtering 自动屏蔽，点击高危审批单时会被 FastAPI `Depends(require_admin)` 返回 `403 Forbidden`。
+本项目按照《企业级 AI 应用开发全流程与从 0 到 1 搭建实战指南》标准分层目录构建，**真实直连本地 MySQL (`127.0.0.1:3306`)**，支持在 **DBeaver** 中实时观测全部 9 张生产数据表与统计视图，并内置完整的 **MCP（Model Context Protocol）多传输层插件总线** 与 **LLMOps 自动化评测中心**。
 
 ---
 
-## 2. 快速启动步骤
+## 1. 全量企业级功能矩阵
 
-### 第一步：安装后端依赖并启动 FastAPI（端口 `8005`）
+| 模块 | 代码路径 | 已落地的真实功能 |
+| :--- | :--- | :--- |
+| **本地 MySQL 9 表 + 只读事务** | `backend/app/db/models.py`<br/>`backend/app/db/mysql.py` | 自动创建 `enterprise_ai_prod` 库、9 张带完整中文注释的 InnoDB 表与 `v_llmops_overview` 统计视图；区分业务读写连接池与 Text-to-SQL 专用 `START TRANSACTION READ ONLY` 只读事务连接池 |
+| **完整 Alembic 数据库迁移** | `backend/alembic/versions/001_init_enterprise_tables.py` | 完整定义 9 张表与联合索引的 `op.create_table` / `op.drop_table`，支持 `alembic upgrade head` |
+| **真实 MCP 双传输层总线** | `backend/app/tools/mcp_hub.py`<br/>`backend/app/mcp_servers/ops_stdio_server.py` | 同时挂载 2 个 `inproc` 高速 MCP 服务与 **1 个真实独立 Python 子进程 `stdio` JSON-RPC 2.0 MCP 服务**（支持 `tools/list`、`tools/call`、`resources/list`、`resources/read`、`prompts/list`）；支持前端在线热插拔与单步沙盒调试，每次调用自动写入 MySQL `ai_mcp_audit_logs` |
+| **父子切片 RAG + 部门权限隔离** | `backend/app/services/rag_service.py` | SHA-256 防重复向量化、Parent-Child 父子上下文关联、BM25 + Bi-gram 向量 RRF 混合检索、以及按登录角色 (`admin` vs `analyst`) 的标量前置过滤（Pre-filtering） |
+| **RBAC 鉴权 + HITL 人工审批** | `backend/app/core/security.py`<br/>`backend/app/api/v1/hitl.py` | JWT Token + `Depends(require_admin)` 角色校验；`stdio` MCP 子进程仅能向 MySQL 写入 `PENDING` 审批单，需 `admin` 点击【批准执行】才在同一 MySQL 事务内扣减上海总仓、增加深圳仓库存 |
+| **真实上游 SSE 流 + LLMOps 评测** | `backend/app/agents/orchestrator.py`<br/>`backend/app/services/eval_service.py` | 开启真实 `"stream": True` 逐 Token 流式透传并采集真实 `ttft_ms` 首字延迟；内置 6 项 Golden Dataset 自动化安全与召回基准评测并落库 `ai_eval_runs` |
 
+---
+
+## 2. 本地 MySQL + DBeaver 9 张核心表与视图一览
+
+启动后端后，在 **DBeaver** 中刷新本地 `127.0.0.1:3306`，展开 `enterprise_ai_prod` 库即可看到：
+1. `ai_chat_sessions` —— 多轮对话会话主表
+2. `ai_chat_messages` —— 对话消息明细、图表 JSON 快照 (`ui_payload`)、TTFT 延迟与点赞/点踩 (`feedback_rating`)
+3. `kb_documents` —— 知识库原始文档、SHA-256 哈希与部门可见权限 (`ALL` / `OPS` / `FINANCE`)
+4. `kb_document_chunks` —— 知识库子切片与父章节全文 (`parent_chunk_uid`)
+5. `ai_hitl_approvals` —— Human-in-the-Loop 高危操作人工审批单
+6. `ai_mcp_audit_logs` —— **MCP 插件总线（含 `stdio` 子进程 JSON-RPC）每次工具调用的耗时与入参审计流水**
+7. `ai_eval_runs` —— **LLMOps 自动化基准评测历史得分与明细表**
+8. `biz_regional_orders` —— ERP 区域经营订单表（312 条跨城市仿真数据）
+9. `biz_warehouse_inventory` —— ERP 核心仓库存表（审批跨仓调拨后实时变化）
+10. **视图 `v_llmops_overview`** —— 按日汇总回复量、平均 TTFT、总 Token 消耗与 BadCase 数（相关排查 SQL 见 `backend/init_mysql_dbeaver.sql`）
+
+---
+
+## 3. 快速启动与联调步骤
+
+### 第一步：确认 `.env` 中的本地 MySQL 密码
+项目根目录下已生成 `.env`（默认 `MYSQL_HOST=127.0.0.1`、`MYSQL_PORT=3306`、`MYSQL_USER=root`、`MYSQL_PASSWORD=a123456`，并自动继承上层目录的 `AI_API_KEY`）。
+
+### 第二步：启动 FastAPI 后端（端口 `8005`）
 ```bash
 cd enterprise_ai_demos/enterprise-ai-project/backend
 python3 -m pip install -r requirements.txt
 python3 -m app.main
 ```
-- 后端启动后会自动在本地 MySQL 初始化 `enterprise_ai_prod` 数据库与 7 张表（默认复用 `.env` 中的 `root` / `a123456`）；
-- 打开浏览器访问 **Swagger 自动接口文档**：`http://127.0.0.1:8005/docs`。
+- Swagger 自动接口文档：**`http://127.0.0.1:8005/docs`**
 
-### 第二步：启动 React + TypeScript 前端工作台（端口 `8885`）
-
+### 第三步：启动 React 三合一指挥台前端（端口 `8885`）
 ```bash
 cd enterprise_ai_demos/enterprise-ai-project/frontend
 pnpm install
 pnpm dev
 ```
-浏览器打开：**`http://localhost:8885`**
-
-### （可选）第三步：使用 Docker Compose 启动本地 Redis 与 Qdrant
-```bash
-cd enterprise_ai_demos/enterprise-ai-project
-docker compose up -d redis qdrant
-```
-重启后端后，顶部状态栏的 Redis 模式会自动从 `memory-fallback` 切换为 `redis-live`。
+- 浏览器访问：**`http://localhost:8885`**
+  - **Tab 1（多智能体协同对话台）**：查看实时智能体拓扑状态、切换柱状/折线/明细表并导出 CSV、测试 RBAC 权限隔离与 HITL 审批；
+  - **Tab 2（MCP 插件总线与 JSON-RPC 审计）**：查看 `stdio` 子进程 PID、在线热插拔 MCP 服务、单步调试工具或读取 `mcp://ops/live-mysql-inventory` 资源，实时查看 MySQL 审计流水；
+  - **Tab 3（LLMOps 可观测与自动化评测）**：一键运行 6 项企业基准评测集并查看点踩 BadCase 回流池。

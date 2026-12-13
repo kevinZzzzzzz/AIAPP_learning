@@ -1,9 +1,9 @@
 """
-Pydantic v2 请求入参强校验与响应序列化模型
+Pydantic v2 请求入参强校验模型（涵盖对话、反馈、知识入库、HITL 审批、MCP 热插拔与在线调试）
 """
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Dict, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -31,3 +31,18 @@ class KnowledgeIngestRequest(BaseModel):
 class HitlDecisionRequest(BaseModel):
     approval_uid: str = Field(..., min_length=3, max_length=64, description="待审批单号")
     decision: Literal["APPROVED", "REJECTED"] = Field(..., description="批准执行或驳回")
+
+
+class McpToggleRequest(BaseModel):
+    server_id: str = Field(..., min_length=2, max_length=64, description="MCP Server ID")
+    enabled: bool = Field(..., description="是否启用该 MCP Server")
+
+
+class McpDebugCallRequest(BaseModel):
+    tool_name: str = Field(..., min_length=2, max_length=64, description="要在线调试的 MCP 工具名")
+    arguments: Dict[str, Any] = Field(default_factory=dict, description="工具 JSON 参数")
+
+
+class McpReadResourceRequest(BaseModel):
+    server_id: str = Field(..., min_length=2, max_length=64, description="MCP Server ID")
+    uri: str = Field(..., min_length=4, max_length=200, description="MCP Resource URI")

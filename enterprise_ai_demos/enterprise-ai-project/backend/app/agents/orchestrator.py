@@ -1,19 +1,20 @@
 """
-企业级多专职 Agent 协同编排中枢（Supervisor + Scoped 并发执行 + Trace 遥测 + MySQL 消息快照持久化）
-====================================================================================================
-完整落地企业生产闭环：
-1. 输入安全护栏（Prompt 注入检测）+ Redis 分钟级频率限制；
-2. 从 Redis 读取会话最近 4 轮滑动窗口上下文，由 Supervisor 拆解专职 Agent 子任务；
-3. `asyncio.gather` 并发调度各专职 Agent（各自仅可见自身 Scope 工具），实时推送 SSE 事件；
-4. 对话结束时将 User / Assistant 消息、`trace_id`、`ttft_ms`、`tool_calls`、`citations` 与 `ui_payload`（图表/审批快照）
-   完整持久化写入 MySQL `ai_chat_sessions` & `ai_chat_messages`，前端刷新或切换历史会话均可完整回显图表！
+企业级多专职 Agent 协同编排中枢（Supervisor + MCP 双传输层总线 + 真实上游 SSE 逐字流 + MySQL 全量落库）
+=====================================================================================================
+1. 输入安全护栏（Prompt 注入检测）+ Redis 分钟级限流；
+2. Supervisor 结合 Redis 滑动窗口上下文动态路由 1~3 个专职子 Agent；
+3. 子 Agent 通过 `mcp_hub` 调用各自 Scope 下的 `inproc` 或 `stdio` JSON-RPC 2.0 工具（支持在线热插拔优雅降级，
+   每次调用自动落库 MySQL `ai_mcp_audit_logs`）；
+4. Chief Synthesizer 开启真实上游 `"stream": True` 逐 Token 透传 SSE，精确测量真实 `ttft_ms` 首字延迟，
+   并将消息、图表 JSON 快照、引用切片与 Trace 指标持久化至本地 MySQL `ai_chat_messages`。
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import queue as thread_queue
 import ssl
-import time
+import threading
 import urllib.error
 import urllib.request
 import uuid
@@ -28,7 +29,8 @@ from app.core.trace import LLMTraceRecorder, new_trace_id
 from app.db.models import AIChatMessage, AIChatSession
 from app.db.mysql import SessionLocal
 from app.db.redis import redis_coord
-from app.tools.registry import ToolContext, tool_registry
+from app.tools.mcp_hub import ToolContext
+from app.tools.registry import mcp_hub
 
 
 @dataclass
@@ -67,14 +69,10 @@ class GatewayResponse:
 
 
 class EnterpriseLLMGateway:
-    """高可用 OpenAI/DeepSeek 兼容网关（内置模型名自动降级与免 Key 高仿真离线回退）"""
+    """高可用 OpenAI / DeepSeek 兼容网关（支持真实上游 stream=True SSE 逐块解析 + 模型名自动容错）"""
 
     def __init__(self) -> None:
         self.base_url = settings.ai_base_url.rstrip("/")
-        if not self.base_url.endswith("/v1"):
-            self.base_url_v1 = self.base_url
-        else:
-            self.base_url_v1 = self.base_url
 
     @property
     def use_mock(self) -> bool:
@@ -84,6 +82,12 @@ class EnterpriseLLMGateway:
         if self.base_url.endswith("/chat/completions"):
             return self.base_url
         return f"{self.base_url}/chat/completions"
+
+    def _candidate_models(self) -> List[str]:
+        models = [settings.ai_model_name]
+        if settings.ai_model_name != "deepseek-chat":
+            models.append("deepseek-chat")
+        return models
 
     async def chat(
         self,
@@ -95,19 +99,15 @@ class EnterpriseLLMGateway:
         if self.use_mock:
             return self._mock_respond(messages, tools)
 
-        models_to_try = [settings.ai_model_name]
-        if settings.ai_model_name != "deepseek-chat":
-            models_to_try.append("deepseek-chat")
-
-        for candidate_model in models_to_try:
+        models = self._candidate_models()
+        for m_name in models:
             try:
                 return await asyncio.to_thread(
-                    self._sync_chat_request, candidate_model, messages, tools, json_mode, temperature
+                    self._sync_chat_request, m_name, messages, tools, json_mode, temperature
                 )
             except RuntimeError as exc:
-                if "Model Not Exist" in str(exc) and candidate_model != models_to_try[-1]:
+                if ("Model Not Exist" in str(exc) or "model_not_found" in str(exc)) and m_name != models[-1]:
                     continue
-                # 网络波动或 Key 失效时平滑回退高仿真响应，确保演示不断链
                 return self._mock_respond(messages, tools)
         return self._mock_respond(messages, tools)
 
@@ -133,15 +133,12 @@ class EnterpriseLLMGateway:
         req = urllib.request.Request(
             self._endpoint(),
             data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {settings.ai_api_key}",
-            },
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.ai_api_key}"},
             method="POST",
         )
         ctx = ssl.create_default_context()
         try:
-            with urllib.request.urlopen(req, timeout=35, context=ctx) as resp:
+            with urllib.request.urlopen(req, timeout=40, context=ctx) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as http_err:
             err_body = http_err.read().decode("utf-8", errors="replace")
@@ -159,18 +156,65 @@ class EnterpriseLLMGateway:
         return GatewayResponse(content=choice.get("content") or "", tool_calls=tcs, model_used=model)
 
     async def stream_synthesis(self, messages: List[Dict[str, Any]]) -> AsyncIterator[str]:
+        """开启真实上游 stream=True SSE 逐字流式透传（准确采集真实 TTFT 首字延迟）"""
         if self.use_mock:
             mock_text = self._mock_respond(messages, None).content
-            for i in range(0, len(mock_text), 14):
+            for i in range(0, len(mock_text), 12):
                 await asyncio.sleep(0.015)
-                yield mock_text[i : i + 14]
+                yield mock_text[i : i + 12]
             return
 
-        resp = await self.chat(messages=messages, tools=None, temperature=0.25)
-        text = resp.content
-        for i in range(0, len(text), 14):
-            await asyncio.sleep(0.01)
-            yield text[i : i + 14]
+        q: thread_queue.Queue = thread_queue.Queue()
+        loop = asyncio.get_running_loop()
+
+        def _producer() -> None:
+            models = self._candidate_models()
+            for idx, m_name in enumerate(models):
+                payload = {
+                    "model": m_name,
+                    "messages": messages,
+                    "temperature": 0.25,
+                    "stream": True,
+                }
+                req = urllib.request.Request(
+                    self._endpoint(),
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {settings.ai_api_key}"},
+                    method="POST",
+                )
+                ctx = ssl.create_default_context()
+                try:
+                    with urllib.request.urlopen(req, timeout=45, context=ctx) as resp:
+                        for raw_line in resp:
+                            line = raw_line.decode("utf-8", errors="replace").strip()
+                            if not line.startswith("data:"):
+                                continue
+                            data_str = line[5:].strip()
+                            if data_str == "[DONE]":
+                                q.put(None)
+                                return
+                            chunk_obj = json.loads(data_str)
+                            delta = ((chunk_obj.get("choices") or [{}])[0].get("delta") or {}).get("content")
+                            if delta:
+                                q.put(delta)
+                    q.put(None)
+                    return
+                except Exception as exc:
+                    if idx < len(models) - 1:
+                        continue
+                    # 若流式网络不可达，回退离线合成文本保证体验不断流
+                    fallback = self._mock_respond(messages, None).content
+                    q.put(fallback)
+                    q.put(None)
+                    return
+
+        threading.Thread(target=_producer, daemon=True).start()
+
+        while True:
+            piece = await loop.run_in_executor(None, q.get)
+            if piece is None:
+                break
+            yield str(piece)
 
     def _mock_respond(
         self, messages: List[Dict[str, Any]], tools: Optional[List[Dict[str, Any]]]
@@ -186,8 +230,8 @@ class EnterpriseLLMGateway:
                 assigns.append({"agent": "data_analyst", "task": "查询各城市履约延迟与核心仓安全库存缺口并生成图表"})
             if any(k in user_p for k in ("制度", "SOP", "赔付", "调拨", "财务", "毛利", "薪酬", "权限", "全面")):
                 assigns.append({"agent": "knowledge_rag", "task": "检索公司应急赔付、跨仓调拨或财务核算相关 SOP 条款"})
-            if any(k in user_p for k in ("天气", "暴雨", "调拨", "赔付", "审批", "预案", "深圳", "全面")):
-                assigns.append({"agent": "ops_executor", "task": "查询重点城市物流天气并按 SOP 提交 HITL 待审批提案"})
+            if any(k in user_p for k in ("天气", "暴雨", "调拨", "赔付", "审批", "预案", "深圳", "全面", "告警")):
+                assigns.append({"agent": "ops_executor", "task": "通过 stdio MCP 子进程核查物流天气并提交 HITL 待审批提案"})
             if not assigns:
                 assigns = [{"agent": "data_analyst", "task": "统计各城市累计已完成订单总营收排行"}]
             return GatewayResponse(
@@ -230,7 +274,7 @@ class EnterpriseLLMGateway:
                     tool_calls=[ToolCallSpec(id="tc_sql", name="query_erp_sql", arguments_raw=json.dumps(args, ensure_ascii=False))],
                     model_used="deepseek-chat(mock)",
                 )
-            return GatewayResponse(content="已完成 MySQL 只读事务核查：深圳仓延迟订单与推理服务器缺货积压最为突出。", model_used="deepseek-chat(mock)")
+            return GatewayResponse(content="已完成本地 MySQL 只读事务核查：深圳仓延迟订单与推理服务器缺货积压最为突出。", model_used="deepseek-chat(mock)")
 
         if "search_enterprise_kb" in tool_names:
             if len(tool_msgs) == 0:
@@ -267,22 +311,22 @@ class EnterpriseLLMGateway:
                     tool_calls=[ToolCallSpec(id="tc_hitl", name="propose_hitl_action", arguments_raw=json.dumps(p_args, ensure_ascii=False))],
                     model_used="deepseek-chat(mock)",
                 )
-            return GatewayResponse(content=f"已核查 {city} 实时天气与物流状态，并按需生成待审批执行单。", model_used="deepseek-chat(mock)")
+            return GatewayResponse(content=f"已通过 stdio 子进程核查 {city} 实时天气并写入 MySQL 待审批单。", model_used="deepseek-chat(mock)")
 
         return GatewayResponse(
             content=(
-                "### 📊 企业级多智能体协同决策报告\n\n"
-                f"综合各专职专家实测结果：\n\n{user_p[-600:]}\n\n"
-                "- **合规与执行建议**：高风险跨仓调拨提案已写入 MySQL `ai_hitl_approvals` 表（状态 `PENDING`），请 `admin` 管理员在右侧审批中心点击 **【批准执行】** 完成库存更新闭环。"
+                "### 📊 企业级多智能体 + MCP 协同决策报告\n\n"
+                f"综合各专职专家实测结果：\n\n{user_p[-680:]}\n\n"
+                "- **执行闭环提示**：高风险跨仓调拨提案已由 `mcp-ops-stdio` 独立子进程写入本地 MySQL `ai_hitl_approvals` 表（状态 `PENDING`），请 `admin` 管理员在右侧审批中心点击 **【批准执行】** 完成库存更新。"
             ),
             model_used="deepseek-chat(mock)",
         )
 
 
 AGENT_DISPLAY = {
-    "data_analyst": ("📊 DataAnalyst 数据洞察专家", "MySQL READ ONLY 只读事务"),
-    "knowledge_rag": ("📚 KnowledgeRAG 合规知识专家", "Pre-filtering 部门权限混合检索"),
-    "ops_executor": ("⚡ OpsExecutor 供应链执行专家", "实时天气 + HITL 审批闸门"),
+    "data_analyst": ("📊 DataAnalyst 数据洞察专家", "mcp-erp-mysql · MySQL只读事务"),
+    "knowledge_rag": ("📚 KnowledgeRAG 合规知识专家", "mcp-knowledge-rag · 权限隔离检索"),
+    "ops_executor": ("⚡ OpsExecutor 供应链执行专家", "mcp-ops-stdio · 独立子进程 JSON-RPC"),
 }
 
 
@@ -344,14 +388,17 @@ class EnterpriseOrchestrator:
         agent_id: str,
         task_desc: str,
         question: str,
-        ctx: ToolContext,
+        base_user: CurrentUser,
+        session_uid: str,
         tracer: LLMTraceRecorder,
         queue: asyncio.Queue,
         ui_collector: Dict[str, Any],
         citations_collector: List[Dict[str, Any]],
     ) -> str:
         agent_title, badge = AGENT_DISPLAY[agent_id]
-        scoped_tools = tool_registry.get_scoped_schemas(agent_id)
+        scoped_tools = await mcp_hub.get_scoped_openai_tools(agent_id)
+        tool_names = [t["function"]["name"] for t in scoped_tools]
+
         await queue.put(
             {
                 "event": "agent_start",
@@ -360,16 +407,23 @@ class EnterpriseOrchestrator:
                     "agent_name": agent_title,
                     "badge": badge,
                     "task": task_desc,
-                    "tools": [t["function"]["name"] for t in scoped_tools],
+                    "tools": tool_names,
                 },
             }
         )
 
+        # 若该专职 Agent 绑定的 MCP Server 被管理员在前端热插拔禁用，优雅跳过并如实汇报
+        if not scoped_tools:
+            disabled_msg = f"绑定的 MCP Server 已被管理员热插拔禁用，跳过 `{agent_id}` 执行（权限优雅降级）。"
+            await queue.put({"event": "agent_done", "data": {"agent_id": agent_id, "status": "disabled", "summary": disabled_msg}})
+            return f"【{agent_title}】{disabled_msg}"
+
+        ctx = ToolContext(user=base_user, session_uid=session_uid, caller_agent=agent_id)
         messages: List[Dict[str, Any]] = [
             {"role": "system", "content": SPECIALIST_PROMPTS[agent_id]},
             {
                 "role": "user",
-                "content": f"当前登录用户角色: {ctx.user.role} (部门: {ctx.user.dept_id})\n用户问题：{question}\n你的专职子任务：{task_desc}",
+                "content": f"当前登录用户角色: {base_user.role} (部门: {base_user.dept_id})\n用户问题：{question}\n你的专职子任务：{task_desc}",
             },
         ]
         notes: List[str] = []
@@ -380,14 +434,13 @@ class EnterpriseOrchestrator:
             tracer.model_name = resp.model_used
             if not resp.tool_calls:
                 summary = resp.content.strip() or "已完成专职核查。"
-                await queue.put({"event": "agent_done", "data": {"agent_id": agent_id, "summary": summary}})
+                await queue.put({"event": "agent_done", "data": {"agent_id": agent_id, "status": "ok", "summary": summary}})
                 return f"【{agent_title}】{summary} ({' | '.join(notes)})"
 
             messages.append(resp.to_assistant_dict())
             for tc in resp.tool_calls:
-                t0 = time.perf_counter()
-                res = await tool_registry.invoke(tc.name, tc.arguments, ctx)
-                cost_ms = int((time.perf_counter() - t0) * 1000)
+                res = await mcp_hub.call_tool(tc.name, tc.arguments, ctx)
+                cost_ms = int(res.get("cost_ms", 0))
                 ok = bool(res.get("ok", True))
                 tracer.add_tool_span(tc.name, tc.arguments, ok, cost_ms, json.dumps(res, ensure_ascii=False))
 
@@ -399,6 +452,8 @@ class EnterpriseOrchestrator:
                             "agent_name": agent_title,
                             "step": step + 1,
                             "tool": tc.name,
+                            "server_id": res.get("server_id", ""),
+                            "transport": res.get("transport", ""),
                             "args": tc.arguments,
                             "ok": ok,
                             "cost_ms": cost_ms,
@@ -413,7 +468,7 @@ class EnterpriseOrchestrator:
                     notes.append(f"SQL返回{len(res.get('rows', []))}行: {json.dumps(res.get('rows', [])[:5], ensure_ascii=False)}")
                 if ok and "hits" in res:
                     citations_collector.extend(res["hits"])
-                    await queue.put({"event": "rag_citations", "data": {"hits": res["hits"], "role": ctx.user.role}})
+                    await queue.put({"event": "rag_citations", "data": {"hits": res["hits"], "role": base_user.role}})
                     notes.append(
                         "命中SOP: " + "; ".join([f"[{h['doc_uid']}]{h['title']}: {h['content'][:120]}" for h in res["hits"]])
                     )
@@ -422,7 +477,9 @@ class EnterpriseOrchestrator:
                     await queue.put({"event": "hitl_proposal", "data": res})
                     notes.append(f"已创建待审批单 {res['approval_uid']} ({res['target']}, 数量/金额={res['amount_or_qty']})")
                 if ok and "sla_risk" in res:
-                    notes.append(f"{res['city']}天气: {res['weather']}, {res['hub_status']}, 延误{res['delay_hours']}h")
+                    notes.append(
+                        f"{res['city']}天气(stdio PID={res.get('subprocess_pid')}): {res['weather']}, {res['hub_status']}, 延误{res['delay_hours']}h"
+                    )
 
                 feedback = (
                     f"执行报错: {res.get('error')}。请修正后重试。"
@@ -431,7 +488,7 @@ class EnterpriseOrchestrator:
                 )
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": feedback})
 
-        await queue.put({"event": "agent_done", "data": {"agent_id": agent_id, "summary": "已完成工具执行"}})
+        await queue.put({"event": "agent_done", "data": {"agent_id": agent_id, "status": "ok", "summary": "已完成工具执行"}})
         return f"【{agent_title}】{' | '.join(notes)}"
 
     async def run_chat_stream(
@@ -440,7 +497,6 @@ class EnterpriseOrchestrator:
         trace_id = new_trace_id()
         tracer = LLMTraceRecorder(trace_id=trace_id)
 
-        # 1. 输入安全护栏 & Redis 频率限制检查
         check_prompt_injection(question)
         allowed, req_count = await redis_coord.check_rate_limit(user.user_id)
         if not allowed:
@@ -460,13 +516,10 @@ class EnterpriseOrchestrator:
             },
         }
 
-        # 2. Supervisor 路由拆解
         recent_turns = await redis_coord.get_recent_turns(sid)
         plan = await self._plan_route(question, recent_turns)
         yield {"event": "plan", "data": plan}
 
-        # 3. 并发启动专职子 Agent
-        ctx = ToolContext(user=user, session_uid=sid)
         queue: asyncio.Queue = asyncio.Queue()
         ui_collector: Dict[str, Any] = {}
         citations_collector: List[Dict[str, Any]] = []
@@ -474,7 +527,7 @@ class EnterpriseOrchestrator:
         tasks = [
             asyncio.create_task(
                 self._run_specialist(
-                    a["agent"], a["task"], question, ctx, tracer, queue, ui_collector, citations_collector
+                    a["agent"], a["task"], question, user, sid, tracer, queue, ui_collector, citations_collector
                 )
             )
             for a in plan["assignments"]
@@ -494,7 +547,6 @@ class EnterpriseOrchestrator:
             yield evt
         await waiter
 
-        # 4. 流式生成汇总报告并统计 TTFT 首字延迟
         synth_msgs = [
             {"role": "system", "content": SYNTHESIZER_SYSTEM_PROMPT},
             {"role": "user", "content": f"用户问题：{question}\n\n各专职 Agent 实测汇总：\n" + "\n\n".join(reports)},
@@ -509,7 +561,6 @@ class EnterpriseOrchestrator:
         tracer.completion_chars = len(final_md)
         metrics = tracer.to_metrics_dict()
 
-        # 5. 将完整消息、JSON UI 快照、引用与 Trace 指标落库 MySQL，并更新 Redis 滑动窗口
         with SessionLocal() as db:
             db.add(
                 AIChatMessage(

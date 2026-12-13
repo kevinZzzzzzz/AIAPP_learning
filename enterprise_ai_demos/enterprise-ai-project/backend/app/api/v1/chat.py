@@ -1,5 +1,5 @@
 """
-对话、历史会话回显与用户反馈（👍/👎 BadCase 收集）路由控制器
+对话、历史会话回显、实时 MySQL 连通性探测与用户反馈路由控制器
 """
 from __future__ import annotations
 
@@ -10,21 +10,25 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
 from app.agents.orchestrator import orchestrator
+from app.api.v1.eval import get_llmops_dashboard_data
+from app.api.v1.mcp import get_recent_mcp_logs
 from app.core.config import settings
 from app.core.security import CurrentUser, create_access_token, get_current_user
 from app.db.models import (
     AIChatMessage,
     AIChatSession,
     AIHitlApproval,
+    AIMcpAuditLog,
     BizRegionalOrder,
     BizWarehouseInventory,
     KBDocument,
     KBDocumentChunk,
 )
-from app.db.mysql import SessionLocal
+from app.db.mysql import SessionLocal, check_mysql_live_health
 from app.db.redis import redis_coord
 from app.schemas.chat import ChatStreamRequest, MessageFeedbackRequest
 from app.services.rag_service import rag_service
+from app.tools.registry import mcp_hub
 
 router = APIRouter(prefix="/chat", tags=["Chat & Sessions"])
 
@@ -35,7 +39,9 @@ def _sse_frame(event: str, data: Dict[str, Any]) -> str:
 
 @router.get("/meta")
 async def get_platform_meta(user: CurrentUser = Depends(get_current_user)) -> Dict[str, Any]:
-    """初始化拉取系统状态、数据库统计、签发演示 JWT、最近会话列表与待审批单"""
+    """初始化拉取本地 MySQL 实时连接探针、MCP 服务清单、最近会话、知识库与审批中心数据"""
+    mysql_health = check_mysql_live_health()
+
     with SessionLocal() as db:
         counts = {
             "orders": db.query(BizRegionalOrder).count(),
@@ -44,6 +50,7 @@ async def get_platform_meta(user: CurrentUser = Depends(get_current_user)) -> Di
             "chunks": db.query(KBDocumentChunk).count(),
             "sessions": db.query(AIChatSession).filter(AIChatSession.is_deleted.is_(False)).count(),
             "bad_cases": db.query(AIChatMessage).filter(AIChatMessage.feedback_rating == -1).count(),
+            "mcp_logs": db.query(AIMcpAuditLog).count(),
         }
         sessions = (
             db.query(AIChatSession)
@@ -52,17 +59,13 @@ async def get_platform_meta(user: CurrentUser = Depends(get_current_user)) -> Di
             .limit(15)
             .all()
         )
-        approvals = (
-            db.query(AIHitlApproval)
-            .order_by(AIHitlApproval.created_at.desc())
-            .limit(12)
-            .all()
-        )
+        approvals = db.query(AIHitlApproval).order_by(AIHitlApproval.created_at.desc()).limit(12).all()
 
     return {
         "app_name": settings.app_name,
         "model": "deepseek-chat(mock)" if orchestrator.llm.use_mock else settings.ai_model_name,
         "mysql_dsn": settings.mysql_dsn_safe,
+        "mysql_health": mysql_health,
         "redis_mode": redis_coord.backend_mode,
         "current_user": {
             "user_id": user.user_id,
@@ -71,6 +74,9 @@ async def get_platform_meta(user: CurrentUser = Depends(get_current_user)) -> Di
             "demo_jwt": create_access_token(user.user_id, role=user.role, dept_id=user.dept_id),
         },
         "counts": counts,
+        "mcp_servers": await mcp_hub.describe_all_servers(),
+        "mcp_audit_logs": get_recent_mcp_logs(18),
+        "llmops": get_llmops_dashboard_data(),
         "sessions": [
             {
                 "session_uid": s.session_uid,
@@ -101,7 +107,6 @@ async def get_platform_meta(user: CurrentUser = Depends(get_current_user)) -> Di
 async def get_session_messages(
     session_uid: str, _: CurrentUser = Depends(get_current_user)
 ) -> Dict[str, Any]:
-    """按顺序读取指定会话的历史消息（包含持久化的 JSON 图表配置、引用切片与 Trace 指标）"""
     with SessionLocal() as db:
         msgs = (
             db.query(AIChatMessage)
@@ -109,23 +114,22 @@ async def get_session_messages(
             .order_by(AIChatMessage.id.asc())
             .all()
         )
-        items: List[Dict[str, Any]] = []
-        for m in msgs:
-            items.append(
-                {
-                    "message_uid": m.message_uid,
-                    "role": m.role,
-                    "content": m.content,
-                    "trace_id": m.trace_id,
-                    "tool_calls": m.tool_calls or [],
-                    "citations": m.citations or [],
-                    "ui_payload": m.ui_payload or {},
-                    "ttft_ms": m.ttft_ms,
-                    "latency_ms": m.latency_ms,
-                    "total_tokens": (m.prompt_tokens or 0) + (m.completion_tokens or 0),
-                    "feedback_rating": m.feedback_rating,
-                }
-            )
+        items: List[Dict[str, Any]] = [
+            {
+                "message_uid": m.message_uid,
+                "role": m.role,
+                "content": m.content,
+                "trace_id": m.trace_id,
+                "tool_calls": m.tool_calls or [],
+                "citations": m.citations or [],
+                "ui_payload": m.ui_payload or {},
+                "ttft_ms": m.ttft_ms,
+                "latency_ms": m.latency_ms,
+                "total_tokens": (m.prompt_tokens or 0) + (m.completion_tokens or 0),
+                "feedback_rating": m.feedback_rating,
+            }
+            for m in msgs
+        ]
     return {"session_uid": session_uid, "messages": items}
 
 
@@ -133,8 +137,6 @@ async def get_session_messages(
 async def stream_chat(
     req: ChatStreamRequest, user: CurrentUser = Depends(get_current_user)
 ) -> StreamingResponse:
-    """生产级 FastAPI POST + SSE 流式对话端点（含 X-Accel-Buffering: no 防 Nginx 缓冲）"""
-
     async def event_stream() -> AsyncIterator[str]:
         try:
             async for evt in orchestrator.run_chat_stream(req.question, req.session_uid, user):
@@ -157,7 +159,6 @@ async def stream_chat(
 async def submit_message_feedback(
     req: MessageFeedbackRequest, _: CurrentUser = Depends(get_current_user)
 ) -> Dict[str, Any]:
-    """记录用户对 AI 回答的点赞(1)或点踩(-1)，用于 LLMOps 筛选 Bad Case 回流优化"""
     with SessionLocal() as db:
         msg = db.query(AIChatMessage).filter(AIChatMessage.message_uid == req.message_uid).first()
         if not msg:

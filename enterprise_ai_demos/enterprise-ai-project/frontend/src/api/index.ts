@@ -16,6 +16,21 @@ export default {
   decideApproval: (approval_uid: string, decision: 'APPROVED' | 'REJECTED') =>
     http.post('/api/v1/hitl/decide', { approval_uid, decision }),
 
+  getMcpServers: () => http.get('/api/v1/mcp/servers'),
+
+  toggleMcpServer: (server_id: string, enabled: boolean) =>
+    http.post('/api/v1/mcp/toggle', { server_id, enabled }),
+
+  debugCallMcpTool: (tool_name: string, arguments_obj: Record<string, unknown>) =>
+    http.post('/api/v1/mcp/test_tool', { tool_name, arguments: arguments_obj }),
+
+  readMcpResource: (server_id: string, uri: string) =>
+    http.post('/api/v1/mcp/read_resource', { server_id, uri }),
+
+  getLlmopsDashboard: () => http.get('/api/v1/eval/dashboard'),
+
+  runBenchmarkEval: () => http.post('/api/v1/eval/run', {}),
+
   streamChat: (
     question: string,
     session_uid: string | null,

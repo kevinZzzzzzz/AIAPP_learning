@@ -15,9 +15,9 @@ FORBIDDEN_SQL_KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 
-# 阻止 AI 通过 Text-to-SQL 偷查平台聊天记录表、审批表或 MySQL 系统用户表
+# 阻止 AI 通过 Text-to-SQL 偷查平台聊天记录表、审批表、MCP审计表或 MySQL 系统用户表
 FORBIDDEN_SYSTEM_TABLES = re.compile(
-    r"\b(ai_chat_sessions|ai_chat_messages|ai_hitl_approvals|kb_documents|kb_document_chunks|mysql\.user|information_schema)\b",
+    r"\b(ai_chat_sessions|ai_chat_messages|ai_hitl_approvals|ai_mcp_audit_logs|ai_eval_runs|v_llmops_overview|kb_documents|kb_document_chunks|mysql\.user|information_schema)\b",
     re.IGNORECASE,
 )
 
