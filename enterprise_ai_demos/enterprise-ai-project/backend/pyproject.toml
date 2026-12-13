@@ -1,0 +1,22 @@
+[project]
+name = "enterprise-ai-backend"
+version = "1.0.0"
+description = "企业级 AI 应用标准生产脚手架 (FastAPI + SQLAlchemy/MySQL + Redis + Hybrid RAG + Scoped Agent + HITL)"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "sqlalchemy>=2.0.25",
+    "pymysql>=1.1.0",
+    "cryptography>=42.0.0",
+    "alembic>=1.13.1",
+    "redis>=5.0.1",
+]
+
+[tool.uvicorn]
+factory = false
+host = "127.0.0.1"
+port = 8005
+reload = true

@@ -1,0 +1,177 @@
+"""
+企业级 AI 应用标准 ORM 数据表定义（SQLAlchemy 2.0，完全对齐指南 DDL 规范）
+=========================================================================
+包含两大表群（在 DBeaver 中连接 `enterprise_ai_prod` 库即可查看完整中文注释与索引）：
+A. AI 平台基础设施 5 张核心表：
+   1. `ai_chat_sessions`   —— 多轮会话主表（双 ID 设计 + 租户隔离 + 滚动摘要）
+   2. `ai_chat_messages`   —— 消息明细表（固化 tool_calls / citations / ui_payload JSON 快照 + TTFT + 点赞点踩）
+   3. `kb_documents`       —— RAG 知识库原始文档与部门可见权限表（file_sha256 防重）
+   4. `kb_document_chunks` —— RAG 切片原文与父子层级表（content_hash 防重复向量化）
+   5. `ai_hitl_approvals`  —— Human-in-the-Loop 高危写操作人工审批流水表
+B. 企业 ERP 示例业务 2 张表（供 Text-to-SQL 只读分析与审批写库联动）：
+   6. `biz_regional_orders`
+   7. `biz_warehouse_inventory`
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, Index, Integer, String, Text, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class AIChatSession(Base):
+    __tablename__ = "ai_chat_sessions"
+    __table_args__ = (
+        Index("idx_tenant_user_updated", "tenant_id", "user_id", "is_deleted", "updated_at"),
+        {"comment": "AI多轮会话主表"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True, comment="自增物理主键")
+    session_uid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, comment="对外会话唯一ID")
+    tenant_id: Mapped[str] = mapped_column(String(64), default="default", nullable=False, comment="多租户隔离ID")
+    user_id: Mapped[str] = mapped_column(String(64), nullable=False, comment="归属用户ID")
+    title: Mapped[str] = mapped_column(String(200), default="新对话", nullable=False, comment="会话自动标题")
+    rolling_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True, comment="历史长对话滚动压缩摘要")
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, comment="软删除标记")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class AIChatMessage(Base):
+    __tablename__ = "ai_chat_messages"
+    __table_args__ = (
+        Index("idx_session_id_order", "session_uid", "id"),
+        Index("idx_feedback_created", "feedback_rating", "created_at"),
+        {"comment": "AI对话消息明细、UI快照与点赞点踩反馈表"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True, comment="自增物理主键")
+    message_uid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, comment="对外消息唯一ID")
+    session_uid: Mapped[str] = mapped_column(String(64), nullable=False, comment="关联会话ID")
+    trace_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, comment="链路追踪TraceID")
+    role: Mapped[str] = mapped_column(String(20), nullable=False, comment="角色 user/assistant")
+    content: Mapped[str] = mapped_column(Text, default="", nullable=False, comment="Markdown消息正文")
+    tool_calls: Mapped[Optional[List[Dict[str, Any]]]] = mapped_column(
+        JSON, nullable=True, comment="工具调用耗时与入参轨迹JSON"
+    )
+    citations: Mapped[Optional[List[Dict[str, Any]]]] = mapped_column(
+        JSON, nullable=True, comment="RAG命中的文档切片引用JSON"
+    )
+    ui_payload: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON, nullable=True, comment="Generative UI图表或审批卡片快照JSON(用于刷新历史回显)"
+    )
+    model_name: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, comment="实际响应模型")
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="输入Token数")
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="输出Token数")
+    ttft_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="首字响应延迟(毫秒)")
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="总耗时(毫秒)")
+    feedback_rating: Mapped[int] = mapped_column(
+        Integer, default=0, nullable=False, comment="用户反馈: 1点赞 / -1点踩 / 0未评价"
+    )
+    feedback_comment: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, comment="点踩具体原因")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
+
+
+class KBDocument(Base):
+    __tablename__ = "kb_documents"
+    __table_args__ = (
+        Index("idx_kb_dept_status", "tenant_id", "dept_id", "parse_status"),
+        {"comment": "RAG知识库原始文档生命周期与部门权限表"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    doc_uid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, comment="文档业务唯一编号")
+    tenant_id: Mapped[str] = mapped_column(String(64), default="default", nullable=False, comment="租户ID")
+    dept_id: Mapped[str] = mapped_column(
+        String(64), default="ALL", nullable=False, comment="可见部门权限: ALL全员 / OPS供应链 / FINANCE财务"
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False, comment="制度文档标题")
+    category: Mapped[str] = mapped_column(String(64), default="企业规范", nullable=False, comment="分类")
+    file_sha256: Mapped[str] = mapped_column(String(64), nullable=False, comment="文档内容SHA256防重复入库")
+    parse_status: Mapped[str] = mapped_column(
+        String(20), default="INDEXED", nullable=False, comment="状态: PENDING/INDEXED/ARCHIVED"
+    )
+    chunk_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="切分总Chunk数")
+    embedding_model: Mapped[str] = mapped_column(String(64), default="hybrid-bm25-bigram-v1", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
+
+
+class KBDocumentChunk(Base):
+    __tablename__ = "kb_document_chunks"
+    __table_args__ = (
+        Index("idx_doc_seq", "doc_uid", "chunk_index"),
+        {"comment": "RAG文档切片原文表(chunk_uid与向量索引主键1对1映射)"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    chunk_uid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, comment="切片唯一ID(向量库PK)")
+    doc_uid: Mapped[str] = mapped_column(String(64), nullable=False, comment="所属文档ID")
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False, comment="段落顺序号")
+    section_path: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, comment="章节标题路径")
+    content: Mapped[str] = mapped_column(Text, nullable=False, comment="切片完整原文")
+    token_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False, comment="估算Token长度")
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, comment="切片SHA256(增量更新免重算向量)")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, comment="软删除生效标记")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
+
+
+class AIHitlApproval(Base):
+    __tablename__ = "ai_hitl_approvals"
+    __table_args__ = (
+        Index("idx_hitl_status_created", "status", "created_at"),
+        {"comment": "Human-in-the-Loop高危动作人工审批单表"},
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    approval_uid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, comment="对外审批单号")
+    session_uid: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, comment="触发会话ID")
+    action_type: Mapped[str] = mapped_column(String(64), nullable=False, comment="动作类型 emergency_transfer/voucher")
+    target: Mapped[str] = mapped_column(String(255), nullable=False, comment="作用目标仓库或客户群")
+    amount_or_qty: Mapped[float] = mapped_column(Float, nullable=False, comment="涉及金额(元)或调拨台数")
+    reason: Mapped[str] = mapped_column(Text, nullable=False, comment="申请理由与SOP合规条款依据")
+    risk_level: Mapped[str] = mapped_column(String(16), default="HIGH", nullable=False, comment="HIGH / MEDIUM")
+    status: Mapped[str] = mapped_column(String(16), default="PENDING", nullable=False, comment="PENDING/APPROVED/REJECTED")
+    reviewer_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, comment="审批管理员ID")
+    effect_log: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, comment="审批落地执行回执")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False)
+    decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+# ======================== 企业 ERP 业务表（供 ChatBI 只读分析与审批联动） ========================
+
+class BizRegionalOrder(Base):
+    __tablename__ = "biz_regional_orders"
+    __table_args__ = (
+        Index("idx_biz_order_city_status", "city", "status"),
+        {"comment": "ERP区域经营订单业务表"},
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    order_month: Mapped[str] = mapped_column(String(16), nullable=False, comment="订单月份 YYYY-MM")
+    city: Mapped[str] = mapped_column(String(32), nullable=False, comment="城市")
+    category: Mapped[str] = mapped_column(String(64), nullable=False, comment="产品线")
+    customer_tier: Mapped[str] = mapped_column(String(32), nullable=False, comment="客户等级 VIP/Enterprise/Standard")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, comment="状态 completed/delayed/refunded")
+    revenue: Mapped[float] = mapped_column(Float, nullable=False, comment="订单营收(元)")
+    profit: Mapped[float] = mapped_column(Float, nullable=False, comment="订单毛利(元)")
+
+
+class BizWarehouseInventory(Base):
+    __tablename__ = "biz_warehouse_inventory"
+    __table_args__ = ({"comment": "ERP区域核心仓储实时库存表"},)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    city: Mapped[str] = mapped_column(String(32), nullable=False, comment="仓库所在城市")
+    sku_name: Mapped[str] = mapped_column(String(128), nullable=False, comment="SKU商品名称")
+    category: Mapped[str] = mapped_column(String(64), nullable=False, comment="商品分类")
+    stock_qty: Mapped[int] = mapped_column(Integer, nullable=False, comment="当前在库数量(台)")
+    safety_stock: Mapped[int] = mapped_column(Integer, nullable=False, comment="安全库存红线(台)")
+    backlog_orders: Mapped[int] = mapped_column(Integer, nullable=False, comment="积压缺货订单数")

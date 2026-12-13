@@ -1,0 +1,29 @@
+version: "3.9"
+
+# 一键编排企业级 AI 应用本地基础设施（如果你本机已装 MySQL + DBeaver，可只跑 docker compose up -d redis qdrant）
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ent_ai_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-a123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-enterprise_ai_prod}
+      TZ: Asia/Shanghai
+    ports:
+      - "3307:3306" # 避开宿主机已有的 3306 MySQL 端口
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: ent_ai_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ent_ai_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"

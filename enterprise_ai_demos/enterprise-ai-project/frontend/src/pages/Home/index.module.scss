@@ -1,0 +1,537 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+
+  h1 {
+    margin: 0;
+    font-size: 17px;
+    color: #f8fafc;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  code {
+    background: #0b1120;
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  a {
+    color: #60a5fa;
+    text-decoration: none;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 26px;
+}
+
+.roleSwitch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.roleBtn,
+.roleActive {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.roleActive {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.errorBar {
+  background: #7f1d1d;
+  color: #fecaca;
+  padding: 10px 22px;
+  font-size: 13px;
+}
+
+.toastBar {
+  background: #064e3b;
+  color: #a7f3d0;
+  padding: 9px 22px;
+  font-size: 13px;
+}
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 290px 1fr 340px;
+  gap: 16px;
+  padding: 16px;
+}
+
+.leftCol,
+.centerCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 14px;
+
+  h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #f1f5f9;
+  }
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.miniBtn {
+  background: #1e293b;
+  color: #93c5fd;
+  border: 1px solid #334155;
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sessionList,
+.docList,
+.approvalList,
+.citationList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.sessionItem {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.sessionActive {
+  border-color: #3b82f6;
+  background: #172554;
+}
+
+.sessionTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 185px;
+}
+
+.sessionTime {
+  color: #64748b;
+}
+
+.ingestForm {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 10px;
+
+  input,
+  select,
+  textarea {
+    background: #0b1120;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 7px;
+    font-size: 12px;
+  }
+}
+
+.docItem {
+  padding: 8px;
+  background: #0f172a;
+  border-radius: 6px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.docTag {
+  background: #1d4ed8;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin-right: 6px;
+}
+
+.aclOpen {
+  color: #34d399;
+  font-size: 11px;
+}
+
+.aclLocked {
+  color: #f87171;
+  font-size: 11px;
+}
+
+.presetGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.presetBtn {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #111827;
+  border: 1px solid #263248;
+  color: #cbd5e1;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #3b82f6;
+  }
+}
+
+.presetDanger {
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+.inputCard {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 12px;
+
+  textarea {
+    width: 100%;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    color: #f8fafc;
+    padding: 10px;
+    font-size: 13px;
+    resize: vertical;
+  }
+}
+
+.inputActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.primaryBtn {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stopBtn {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tracePanel {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.planLine {
+  color: #93c5fd;
+  margin-bottom: 8px;
+}
+
+.spanList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spanItem {
+  display: flex;
+  justify-content: space-between;
+  background: #0b1120;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.okTag {
+  color: #34d399;
+}
+
+.errTag {
+  color: #f87171;
+}
+
+.chartBox {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.sqlBadge {
+  font-size: 11px;
+  color: #22d3ee;
+  background: #083344;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.barList {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 120px 1fr 80px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.barLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTrack {
+  height: 10px;
+  background: #1e293b;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #22d3ee);
+}
+
+.barVal {
+  text-align: right;
+  color: #93c5fd;
+}
+
+.sqlCode {
+  margin: 10px 0 0;
+  padding: 8px;
+  background: #090d16;
+  color: #67e8f9;
+  font-size: 11px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.answerCard {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.answerContent {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 13.5px;
+}
+
+.answerFooter {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #1f2937;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.metricsRow {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.feedbackBtns {
+  display: flex;
+  gap: 8px;
+
+  button {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
+
+.fbActive {
+  background: #065f46 !important;
+  border-color: #10b981 !important;
+}
+
+.fbBadActive {
+  background: #7f1d1d !important;
+  border-color: #ef4444 !important;
+}
+
+.approvalCard,
+.citationCard {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+
+  p {
+    margin: 6px 0;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+}
+
+.approvalTop,
+.citHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.st_PENDING {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.st_APPROVED {
+  color: #34d399;
+  font-weight: 600;
+}
+
+.st_REJECTED {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.effectLog {
+  background: #064e3b;
+  color: #a7f3d0;
+  padding: 5px 8px;
+  border-radius: 5px;
+  margin-top: 6px;
+}
+
+.approvalBtns {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.approveBtn {
+  flex: 1;
+  background: #059669;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.rejectBtn {
+  background: #334155;
+  color: #e2e8f0;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.citPath {
+  color: #93c5fd;
+  font-weight: 600;
+}
+
+.empty {
+  color: #64748b;
+  font-size: 12px;
+  padding: 8px 0;
+}
