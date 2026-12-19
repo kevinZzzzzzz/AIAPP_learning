@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 500" width="1040" height="500" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="m-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="m-retry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="500" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="992" height="48" rx="9" fill="#0F172A"/>
+  <text x="520" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    CodeHelm 隔离沙箱执行原理 (L207-L225) 与 Fixer 5 合 1 上下文自愈闭环 (L386-L442)
+  </text>
+
+  <!-- 左卡: 隔离沙箱 -->
+  <rect x="28" y="88" width="445" height="384" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+  <text x="250" y="118" text-anchor="middle" fill="#991B1B" font-size="17" font-weight="700">1. 物理隔离临时沙箱 run_sandbox_unittest (L207)</text>
+
+  <rect x="50" y="138" width="400" height="70" rx="8" fill="#FFFFFF" stroke="#F87171"/>
+  <text x="250" y="164" text-anchor="middle" fill="#B91C1C" font-size="15" font-weight="700">tempfile.TemporaryDirectory("codehelm_sbx_")</text>
+  <text x="250" y="188" text-anchor="middle" fill="#334155" font-size="13.5">每次测试新建独立空目录，跑完自动彻底销毁不污染宿主机</text>
+
+  <rect x="50" y="224" width="400" height="76" rx="8" fill="#FFFFFF" stroke="#F87171"/>
+  <text x="250" y="250" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">写入 target_module.py + test_suite.py (L211-212)</text>
+  <text x="250" y="276" text-anchor="middle" fill="#475569" font-size="13.5">subprocess.run(["python", "-m", "unittest", "-v"], timeout=8s)</text>
+
+  <rect x="50" y="318" width="400" height="130" rx="8" fill="#1E293B"/>
+  <text x="250" y="346" text-anchor="middle" fill="#F87171" font-size="15" font-weight="700">双重防卡死保护机制：</text>
+  <text x="70" y="376" fill="#E2E8F0" font-size="13.5">• asyncio.to_thread() 后台线程运行，不阻塞 SSE 主循环</text>
+  <text x="70" y="404" fill="#E2E8F0" font-size="13.5">• timeout=8.0s 捕获 TimeoutExpired，防止 AI 写出死循环</text>
+  <text x="70" y="432" fill="#4ADE80" font-size="13.5" font-weight="700">• 唯一通关硬标准：proc.returncode == 0 (L222)</text>
+
+  <!-- 右卡: Fixer 5合1自愈状态转移 -->
+  <rect x="495" y="88" width="518" height="384" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <text x="754" y="118" text-anchor="middle" fill="#065F46" font-size="17" font-weight="700">2. Lead Fixer 5 合 1 输入拼装与多轮自愈状态更新</text>
+
+  <rect x="518" y="138" width="472" height="138" rx="8" fill="#FFFFFF" stroke="#10B981"/>
+  <text x="534" y="164" fill="#047857" font-size="14.5" font-weight="700">fixer_input 拼接的 5 份信息 (app.py:L391 - L397)：</text>
+  <text x="534" y="189" fill="#334155" font-size="13.5">① 【原始/上轮代码】 current_code</text>
+  <text x="534" y="211" fill="#334155" font-size="13.5">② 【安全专家报告】 sec_resp.content  +  ③ 【架构专家报告】 perf_resp.content</text>
+  <text x="534" y="233" fill="#334155" font-size="13.5">④ 【红队单元测试源码】 test_code (让模型对齐断言期望格式)</text>
+  <text x="534" y="255" fill="#B91C1C" font-size="13.5" font-weight="600">⑤ 【上次沙箱报错堆栈】 last_test_output (精准定位哪行断言挂了)</text>
+
+  <rect x="518" y="298" width="220" height="72" rx="8" fill="#059669"/>
+  <text x="628" y="328" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">passed == True (L429)</text>
+  <text x="628" y="352" text-anchor="middle" fill="#D1FAE5" font-size="13">推送 done(success=True) 结束</text>
+
+  <rect x="760" y="298" width="230" height="148" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <text x="875" y="325" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="700">passed == False (L440)</text>
+  <text x="774" y="353" fill="#7F1D1D" font-size="13">current_code = candidate_code</text>
+  <text x="774" y="378" fill="#7F1D1D" font-size="13">last_test_output = 新报错日志</text>
+  <text x="774" y="406" fill="#991B1B" font-size="13" font-weight="700">带着新报错进入 attempt + 1</text>
+  <text x="774" y="430" fill="#64748B" font-size="12">(最多循环 3 次，超限提示人工介入)</text>
+</svg>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1500" width="1120" height="1500" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="n-sol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="n-sse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="n-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="1500" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <rect x="24" y="18" width="1072" height="54" rx="10" fill="#0F172A"/>
+  <text x="560" y="52" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">
+    NexusFlow (04项目) Supervisor + 3 专职 Agent + MCP 双传输总线 + 本地 MySQL 全链路时序图
+  </text>
+
+  <!-- 6 泳道头 -->
+  <rect x="24" y="88" width="146" height="64" rx="10" fill="#2563EB"/>
+  <text x="97" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">React 指挥台</text>
+  <text x="97" y="140" text-anchor="middle" fill="#DBEAFE" font-size="13.5">Home (:8884)</text>
+
+  <rect x="190" y="88" width="172" height="64" rx="10" fill="#7C3AED"/>
+  <text x="276" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">Supervisor 编排器</text>
+  <text x="276" y="140" text-anchor="middle" fill="#EDE9FE" font-size="13.5">app.py (:8004)</text>
+
+  <rect x="382" y="88" width="175" height="64" rx="10" fill="#0891B2"/>
+  <text x="469" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">3 专职子 Agent</text>
+  <text x="469" y="140" text-anchor="middle" fill="#CFFAFE" font-size="13.5">asyncio.gather 并发</text>
+
+  <rect x="577" y="88" width="166" height="64" rx="10" fill="#4F46E5"/>
+  <text x="660" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">MCPHub 总线</text>
+  <text x="660" y="140" text-anchor="middle" fill="#E0E7FF" font-size="13.5">mcp_hub.py</text>
+
+  <rect x="763" y="88" width="162" height="64" rx="10" fill="#D97706"/>
+  <text x="844" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">stdio 子进程</text>
+  <text x="844" y="140" text-anchor="middle" fill="#FEF3C7" font-size="13.5">JSON-RPC 2.0</text>
+
+  <rect x="945" y="88" width="151" height="64" rx="10" fill="#059669"/>
+  <text x="1020" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">本地 MySQL</text>
+  <text x="1020" y="140" text-anchor="middle" fill="#D1FAE5" font-size="13.5">nexus_enterprise</text>
+
+  <!-- 四阶段底色 -->
+  <rect x="24" y="168" width="1072" height="245" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="24" y="426" width="1072" height="605" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+  <rect x="24" y="1044" width="1072" height="215" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+  <rect x="24" y="1272" width="1072" height="202" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+
+  <!-- 生命线 -->
+  <line x1="97" y1="152" x2="97" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="276" y1="152" x2="276" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="469" y1="152" x2="469" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="660" y1="152" x2="660" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="844" y1="152" x2="844" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="1020" y1="152" x2="1020" y2="1465" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 阶段 1 -->
+  <rect x="38" y="178" width="660" height="30" rx="6" fill="#1D4ED8"/>
+  <text x="50" y="199" fill="#FFFFFF" font-size="16" font-weight="700">阶段一：MCP 总线预热 + Supervisor 结合会话记忆 JSON 路由拆解 (app.py:L601-L625)</text>
+
+  <line x1="97" y1="242" x2="268" y2="242" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="108" y="232" fill="#0F172A" font-size="15.5" font-weight="600">① POST /api/chat_stream {"question": "全面排查深圳延迟与库存...", "session_id"}</text>
+
+  <line x1="276" y1="288" x2="652" y2="288" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="288" y="278" fill="#0F172A" font-size="15.5" font-weight="600">② mcp_hub.warm_up() 预热工具路由表并握手拉起 stdio 子进程 (L602-&gt;mcp_hub:L183)</text>
+
+  <rect x="195" y="308" width="380" height="34" rx="6" fill="#DBEAFE"/>
+  <text x="385" y="330" text-anchor="middle" fill="#1E3A8A" font-size="15" font-weight="700">③ _plan_route() 读取 sessions 记忆，json_mode 拆出 3 个专家子任务 (L448)</text>
+
+  <line x1="276" y1="382" x2="105" y2="382" stroke="#2563EB" stroke-width="2.4" marker-end="url(#n-sse)"/>
+  <text x="112" y="372" fill="#1D4ED8" font-size="15.5" font-weight="700">④ SSE [plan] 前端立即点亮 3 个专职 Agent 拓扑节点！(L609)</text>
+
+  <!-- 阶段 2 -->
+  <rect x="38" y="436" width="760" height="30" rx="6" fill="#6D28D9"/>
+  <text x="50" y="457" fill="#FFFFFF" font-size="16" font-weight="700">阶段二：asyncio.gather + asyncio.Queue 驱动 3 专职专家最小权限并发执行 (app.py:L627-L648)</text>
+
+  <line x1="276" y1="502" x2="461" y2="502" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="284" y="492" fill="#0F172A" font-size="15" font-weight="600">⑤ create_task 并发启动 3 个 _run_specialist (L628)</text>
+
+  <line x1="469" y1="546" x2="652" y2="546" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="476" y="536" fill="#0F172A" font-size="15" font-weight="600">⑥ get_scoped_openai_tools 按白名单切片工具 (L496)</text>
+
+  <!-- 并发子块 A: DataAnalyst -->
+  <rect x="80" y="568" width="985" height="128" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="95" y="592" fill="#1D4ED8" font-size="15" font-weight="700">并发协程 A —— 📊 DataAnalyst（仅可见 mcp-erp-mysql · inproc）：</text>
+  <line x1="469" y1="622" x2="1012" y2="622" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="485" y="613" fill="#0F172A" font-size="15" font-weight="600">⑦ mcp_hub.call_tool("inspect_erp_schema" -&gt; "query_erp_sql") 开启 MySQL READ ONLY 只读事务 (L546)</text>
+  <line x1="1020" y1="656" x2="477" y2="656" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#n-ret)"/>
+  <text x="490" y="647" fill="#065F46" font-size="15" font-weight="600">⑧ 返回深圳仓 DeepEdge 在库 18 台 &lt; 安全库存 65 台 (积压 29 单)</text>
+  <line x1="469" y1="682" x2="105" y2="682" stroke="#2563EB" stroke-width="2.4" marker-end="url(#n-sse)"/>
+  <text x="120" y="674" fill="#1D4ED8" font-size="15" font-weight="700">⑨ 经 event_queue 实时推送 SSE [sql_result] 渲染库存对比柱状图 (L568)</text>
+
+  <!-- 并发子块 B: KnowledgeRAG -->
+  <rect x="80" y="710" width="985" height="114" rx="8" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="95" y="734" fill="#5B21B6" font-size="15" font-weight="700">并发协程 B —— 📚 KnowledgeRAG（仅可见 mcp-knowledge-rag · inproc）：</text>
+  <line x1="469" y1="764" x2="652" y2="764" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="485" y="755" fill="#0F172A" font-size="15" font-weight="600">⑩ call_tool("search_enterprise_sop") 执行 BM25+Bi-gram 向量 RRF 融合检索 (L270)</text>
+  <line x1="469" y1="806" x2="105" y2="806" stroke="#2563EB" stroke-width="2.4" marker-end="url(#n-sse)"/>
+  <text x="120" y="797" fill="#5B21B6" font-size="15" font-weight="700">⑪ 实时推送 SSE [rag_citations] 命中 [DOC-01] 延误赔付与 [DOC-02] 跨仓调拨红线 (L578)</text>
+
+  <!-- 并发子块 C: OpsExecutor stdio -->
+  <rect x="80" y="838" width="985" height="178" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+  <text x="95" y="862" fill="#B45309" font-size="15" font-weight="700">并发协程 C —— ⚡ OpsExecutor（仅可见 mcp-ops-stdio · 真实独立 Python 子进程）：</text>
+  <line x1="469" y1="894" x2="836" y2="894" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="485" y="885" fill="#0F172A" font-size="15" font-weight="600">⑫ stdin/stdout 发送 JSON-RPC 2.0: tools/call("check_city_logistics_weather") (mcp_hub:L149)</text>
+  <line x1="844" y1="932" x2="477" y2="932" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#n-ret)"/>
+  <text x="485" y="923" fill="#065F46" font-size="15" font-weight="600">⑬ 子进程返回: 深圳华南仓暴雨预警，预计延误 14 小时 (SLA HIGH)</text>
+  <line x1="469" y1="968" x2="836" y2="968" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="485" y="959" fill="#0F172A" font-size="15" font-weight="600">⑭ JSON-RPC 调 propose_ops_action -&gt; 子进程向 MySQL 插入 PENDING 审批单</text>
+  <line x1="844" y1="968" x2="1012" y2="968" stroke="#059669" stroke-width="2.2" marker-end="url(#n-ret)"/>
+  <line x1="469" y1="1002" x2="105" y2="1002" stroke="#2563EB" stroke-width="2.6" marker-end="url(#n-sse)"/>
+  <text x="120" y="993" fill="#B45309" font-size="15" font-weight="700">⑮ 实时推送 SSE [hitl_proposal] 右侧审批中心弹出 PENDING 待办卡！(L583)</text>
+
+  <!-- 阶段 3 -->
+  <rect x="38" y="1054" width="665" height="30" rx="6" fill="#B45309"/>
+  <text x="50" y="1075" fill="#FFFFFF" font-size="16" font-weight="700">阶段三：Chief Synthesizer 汇总三路实测报告 + 更新多轮会话记忆 (app.py:L650-L683)</text>
+
+  <text x="108" y="1118" fill="#0F172A" font-size="15.5" font-weight="600">⑯ _wait_all 往队列放入 _all_agents_finished 哨兵信号，汇齐 3 份专家小结 (L633-L648)</text>
+  <line x1="276" y1="1166" x2="105" y2="1166" stroke="#2563EB" stroke-width="2.4" marker-end="url(#n-sse)"/>
+  <text x="112" y="1156" fill="#1D4ED8" font-size="15.5" font-weight="700">⑰ client.stream_text() 逐字流式推送 SSE [token] 输出高管决策简报 (L667-L669)</text>
+  <line x1="276" y1="1222" x2="105" y2="1222" stroke="#2563EB" stroke-width="2.4" marker-end="url(#n-sse)"/>
+  <text x="112" y="1212" fill="#1E3A8A" font-size="15.5" font-weight="700">⑱ 写入 self.sessions[session_id] 短期记忆 -&gt; 推送 SSE [done] 结束流 (L672-L683)</text>
+
+  <!-- 阶段 4 -->
+  <rect x="38" y="1282" width="680" height="30" rx="6" fill="#047857"/>
+  <text x="50" y="1303" fill="#FFFFFF" font-size="16" font-weight="700">阶段四：Human-in-the-Loop 管理员审批联动修改本地 MySQL 库存 (app.py:L697-L724, L790)</text>
+
+  <line x1="97" y1="1358" x2="268" y2="1358" stroke="#334155" stroke-width="2.2" marker-end="url(#n-sol)"/>
+  <text x="108" y="1348" fill="#0F172A" font-size="15.5" font-weight="600">⑲ 管理员点击【批准执行】-&gt; POST /api/hitl/decide {action_id, "APPROVED"} (L790)</text>
+
+  <line x1="276" y1="1416" x2="1012" y2="1416" stroke="#059669" stroke-width="2.5" marker-end="url(#n-ret)"/>
+  <text x="288" y="1406" fill="#065F46" font-size="15.5" font-weight="700">⑳ decide_hitl_approval 读写事务: 改审批单为 APPROVED + 深圳仓 stock_qty +80 台！(DBeaver 可刷新验证)</text>
+</svg>

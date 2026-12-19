@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" width="1040" height="540" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="q-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="540" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="992" height="48" rx="9" fill="#0F172A"/>
+  <text x="520" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    NexusFlow 核心架构精髓：asyncio.Queue 实时事件扇入总线 (L627-L648) 与 MCP 最小权限切片 (L495)
+  </text>
+
+  <!-- 左侧 3 个并发协程 -->
+  <rect x="30" y="92" width="315" height="120" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="187" y="120" text-anchor="middle" fill="#1D4ED8" font-size="16" font-weight="700">Task 1: DataAnalyst 协程</text>
+  <text x="187" y="145" text-anchor="middle" fill="#334155" font-size="13.5">allowed: ["mcp-erp-mysql"]</text>
+  <text x="187" y="168" text-anchor="middle" fill="#059669" font-size="13" font-weight="600">MySQL START TRANSACTION READ ONLY</text>
+  <text x="187" y="192" text-anchor="middle" fill="#64748B" font-size="12.5">持续 queue.put(tool_call / sql_result)</text>
+
+  <rect x="30" y="232" width="315" height="120" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="187" y="260" text-anchor="middle" fill="#5B21B6" font-size="16" font-weight="700">Task 2: KnowledgeRAG 协程</text>
+  <text x="187" y="285" text-anchor="middle" fill="#334155" font-size="13.5">allowed: ["mcp-knowledge-rag"]</text>
+  <text x="187" y="308" text-anchor="middle" fill="#6D28D9" font-size="13" font-weight="600">MySQL sop_documents 混合 RRF 检索</text>
+  <text x="187" y="332" text-anchor="middle" fill="#64748B" font-size="12.5">持续 queue.put(tool_call / rag_citations)</text>
+
+  <rect x="30" y="372" width="315" height="132" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="187" y="400" text-anchor="middle" fill="#B45309" font-size="16" font-weight="700">Task 3: OpsExecutor 协程</text>
+  <text x="187" y="425" text-anchor="middle" fill="#334155" font-size="13.5">allowed: ["mcp-ops-stdio"]</text>
+  <text x="187" y="448" text-anchor="middle" fill="#D97706" font-size="13" font-weight="600">跨进程 stdin/stdout JSON-RPC 2.0</text>
+  <text x="187" y="472" text-anchor="middle" fill="#64748B" font-size="12.5">持续 queue.put(tool_call / hitl_proposal)</text>
+  <text x="187" y="492" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="600">(若前端热插拔禁用则走 L512 优雅跳过)</text>
+
+  <!-- 汇聚箭头 -->
+  <line x1="345" y1="152" x2="425" y2="270" stroke="#2563EB" stroke-width="2.4" marker-end="url(#q-arr)"/>
+  <line x1="345" y1="292" x2="425" y2="292" stroke="#2563EB" stroke-width="2.4" marker-end="url(#q-arr)"/>
+  <line x1="345" y1="435" x2="425" y2="315" stroke="#2563EB" stroke-width="2.4" marker-end="url(#q-arr)"/>
+
+  <!-- 中间 asyncio.Queue -->
+  <rect x="432" y="165" width="265" height="255" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="2.4"/>
+  <text x="564" y="200" text-anchor="middle" fill="#38BDF8" font-size="17" font-weight="700">asyncio.Queue 事件队列</text>
+  <text x="564" y="226" text-anchor="middle" fill="#94A3B8" font-size="13">(app.py:L627 - L647)</text>
+  <text x="450" y="262" fill="#E2E8F0" font-size="13.5">为什么不直接 await gather？</text>
+  <text x="450" y="290" fill="#CBD5E1" font-size="13">因为直接等 gather 会卡住页面</text>
+  <text x="450" y="314" fill="#CBD5E1" font-size="13">直到最慢的 Agent 跑完才有输出！</text>
+  <text x="450" y="346" fill="#4ADE80" font-size="13.5" font-weight="700">用 Queue 边跑边消费：</text>
+  <text x="450" y="372" fill="#4ADE80" font-size="13">谁先产出事件就先 yield 给前端，</text>
+  <text x="450" y="396" fill="#FBBF24" font-size="13">收到 _all_agents_finished 退出循环</text>
+
+  <!-- 右侧 SSE 消费者 -->
+  <line x1="697" y1="292" x2="745" y2="292" stroke="#2563EB" stroke-width="2.8" marker-end="url(#q-arr)"/>
+
+  <rect x="752" y="165" width="256" height="255" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <text x="880" y="200" text-anchor="middle" fill="#1E40AF" font-size="16.5" font-weight="700">while True 实时推流</text>
+  <text x="768" y="236" fill="#334155" font-size="13.5">1. item = await queue.get()</text>
+  <text x="768" y="264" fill="#2563EB" font-size="13.5" font-weight="700">2. yield item -&gt; 刷给浏览器</text>
+  <text x="768" y="294" fill="#334155" font-size="13.5">3. 三路全部完成后跳出循环</text>
+  <text x="768" y="324" fill="#059669" font-size="13.5" font-weight="700">4. Chief Synthesizer 流式汇总</text>
+  <text x="768" y="354" fill="#6D28D9" font-size="13.5">5. 更新 sessions 多轮短期记忆</text>
+</svg>

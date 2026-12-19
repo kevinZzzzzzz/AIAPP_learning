@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 560" width="1060" height="560" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="1060" height="560" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="48" rx="9" fill="#0F172A"/>
+  <text x="530" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    Enterprise AI Project 一次对话请求对本地 MySQL (enterprise_ai_prod) 9 张表的读写全景映射图
+  </text>
+
+  <!-- 左区：只读连接池 ro_engine -->
+  <rect x="28" y="86" width="320" height="448" rx="12" fill="#ECFEFF" stroke="#06B6D4" stroke-width="2"/>
+  <rect x="28" y="86" width="320" height="44" rx="12" fill="#0891B2"/>
+  <text x="188" y="114" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">只读连接池 ro_engine (mysql.py:L36)</text>
+
+  <text x="45" y="156" fill="#155E75" font-size="14" font-weight="700">强制执行会话级只读事务：</text>
+  <text x="45" y="178" fill="#0E7490" font-size="13">START TRANSACTION READ ONLY</text>
+
+  <rect x="46" y="202" width="284" height="118" rx="8" fill="#FFFFFF" stroke="#22D3EE"/>
+  <text x="188" y="230" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">⑧ biz_regional_orders</text>
+  <text x="60" y="258" fill="#334155" font-size="13">• 312 条跨城市 ERP 经营订单</text>
+  <text x="60" y="282" fill="#334155" font-size="13">• DataAnalyst 统计营收趋势与延迟率</text>
+  <text x="60" y="304" fill="#059669" font-size="12.5" font-weight="600">• 结束强制 conn.rollback() 零脏写</text>
+
+  <rect x="46" y="340" width="284" height="168" rx="8" fill="#FFFFFF" stroke="#22D3EE"/>
+  <text x="188" y="368" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">⑨ biz_warehouse_inventory</text>
+  <text x="60" y="396" fill="#334155" font-size="13">• 6 大城市核心仓实时库存与积压单</text>
+  <text x="60" y="420" fill="#334155" font-size="13">• AI 查询阶段：走 ro_engine 只读</text>
+  <text x="60" y="444" fill="#D97706" font-size="13" font-weight="600">• stdio MCP Resource：实时快照读取</text>
+  <text x="60" y="468" fill="#059669" font-size="13" font-weight="700">• HITL 批准后：走 rw_engine 原子改库存</text>
+
+  <!-- 中区：AI 对话、知识库与审批表 rw_engine -->
+  <rect x="370" y="86" width="335" height="448" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <rect x="370" y="86" width="335" height="44" rx="12" fill="#2563EB"/>
+  <text x="537" y="114" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">读写连接池 rw_engine · 核心业务表</text>
+
+  <rect x="388" y="148" width="298" height="78" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="400" y="173" fill="#1E40AF" font-size="14.5" font-weight="700">① ai_chat_sessions (会话主表)</text>
+  <text x="400" y="196" fill="#334155" font-size="12.5">首轮自动建会话并截取前28字作标题 (L342)</text>
+  <text x="400" y="214" fill="#64748B" font-size="12">联合索引: idx_tenant_user_updated</text>
+
+  <rect x="388" y="238" width="298" height="96" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="400" y="263" fill="#1E40AF" font-size="14.5" font-weight="700">② ai_chat_messages (消息与UI快照)</text>
+  <text x="400" y="286" fill="#334155" font-size="12.5">固化 ui_payload(图表) / citations / ttft_ms</text>
+  <text x="400" y="305" fill="#059669" font-size="12.5" font-weight="600">刷新网页点历史会话直接回显折线/柱状图！</text>
+  <text x="400" y="324" fill="#DC2626" font-size="12">点踩更新 feedback_rating = -1 (chat.py:L147)</text>
+
+  <rect x="388" y="346" width="298" height="84" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="400" y="371" fill="#5B21B6" font-size="14.5" font-weight="700">③ kb_documents &amp; ④ kb_document_chunks</text>
+  <text x="400" y="394" fill="#334155" font-size="12.5">file_sha256 防重复入库 + dept_id 部门权限</text>
+  <text x="400" y="414" fill="#334155" font-size="12.5">parent_chunk_uid 支撑子块命中回表拿父章节</text>
+
+  <rect x="388" y="442" width="298" height="74" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="400" y="467" fill="#B45309" font-size="14.5" font-weight="700">⑤ ai_hitl_approvals (人工审批流水)</text>
+  <text x="400" y="490" fill="#334155" font-size="12.5">stdio 子进程写 PENDING -&gt; Admin 审批写回执</text>
+
+  <!-- 右区：MCP 审计、评测与 DBeaver 视图 -->
+  <rect x="726" y="86" width="306" height="448" rx="12" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2"/>
+  <rect x="726" y="86" width="306" height="44" rx="12" fill="#7C3AED"/>
+  <text x="879" y="114" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">LLMOps 审计、评测表与视图</text>
+
+  <rect x="744" y="150" width="270" height="112" rx="8" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="756" y="176" fill="#6D28D9" font-size="14.5" font-weight="700">⑥ ai_mcp_audit_logs (mcp_hub:L286)</text>
+  <text x="756" y="200" fill="#334155" font-size="12.5">• 记录每一次 MCP 调用的 trace_id</text>
+  <text x="756" y="222" fill="#334155" font-size="12.5">• 区分 inproc 与 stdio-subprocess</text>
+  <text x="756" y="244" fill="#334155" font-size="12.5">• 记录入参 JSON、角色与毫秒耗时</text>
+
+  <rect x="744" y="278" width="270" height="106" rx="8" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="756" y="304" fill="#6D28D9" font-size="14.5" font-weight="700">⑦ ai_eval_runs (eval_service:L138)</text>
+  <text x="756" y="328" fill="#334155" font-size="12.5">• 持久化 6 项 Golden Dataset 评测报告</text>
+  <text x="756" y="350" fill="#334155" font-size="12.5">• 保存通过率 pass_rate 与逐项明细 JSON</text>
+
+  <rect x="744" y="402" width="270" height="112" rx="8" fill="#1E293B"/>
+  <text x="879" y="430" text-anchor="middle" fill="#38BDF8" font-size="14.5" font-weight="700">📊 DBeaver 视图: v_llmops_overview</text>
+  <text x="758" y="456" fill="#E2E8F0" font-size="12.5">自动按天聚合 (mysql.py:L161)：</text>
+  <text x="758" y="478" fill="#CBD5E1" font-size="12.5">每日回复量 / 平均 TTFT / 总 Token</text>
+  <text x="758" y="498" fill="#4ADE80" font-size="12.5">点赞数 vs 点踩 BadCase 数一眼看清</text>
+</svg>

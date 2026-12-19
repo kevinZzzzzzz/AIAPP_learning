@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1440" width="1040" height="1440" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-sse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- 背景画布 -->
+  <rect width="1040" height="1440" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- 顶部主标题 -->
+  <rect x="24" y="18" width="992" height="54" rx="10" fill="#0F172A"/>
+  <text x="520" y="52" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="700">
+    DataPulse BI 后端 POST + SSE 全链路执行时序图（提问：2026年6-11月成交额趋势）
+  </text>
+
+  <!-- 5 个泳道头部卡片 -->
+  <g filter="url(#shadow)">
+    <rect x="30" y="88" width="160" height="64" rx="10" fill="#2563EB"/>
+    <text x="110" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">React 前端</text>
+    <text x="110" y="140" text-anchor="middle" fill="#DBEAFE" font-size="14">Home (:8881)</text>
+
+    <rect x="225" y="88" width="175" height="64" rx="10" fill="#0891B2"/>
+    <text x="312" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">MiniApp 网关</text>
+    <text x="312" y="140" text-anchor="middle" fill="#CFFAFE" font-size="14">web_server.py</text>
+
+    <rect x="435" y="88" width="185" height="64" rx="10" fill="#7C3AED"/>
+    <text x="527" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">DataPulseAgent</text>
+    <text x="527" y="140" text-anchor="middle" fill="#EDE9FE" font-size="14">backend/app.py</text>
+
+    <rect x="655" y="88" width="170" height="64" rx="10" fill="#D97706"/>
+    <text x="740" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">DeepSeek 模型</text>
+    <text x="740" y="140" text-anchor="middle" fill="#FEF3C7" font-size="14">llm_client.py</text>
+
+    <rect x="855" y="88" width="155" height="64" rx="10" fill="#059669"/>
+    <text x="932" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">SQLite 只读库</text>
+    <text x="932" y="140" text-anchor="middle" fill="#D1FAE5" font-size="14">ecommerce_bi.db</text>
+  </g>
+
+  <!-- 四大阶段背景色块 -->
+  <rect x="24" y="168" width="992" height="235" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="24" y="418" width="992" height="295" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+  <rect x="24" y="728" width="992" height="345" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <rect x="24" y="1088" width="992" height="325" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+
+  <!-- 5 条垂直生命线 -->
+  <line x1="110" y1="152" x2="110" y2="1405" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="312" y1="152" x2="312" y2="1405" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="527" y1="152" x2="527" y2="1405" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="740" y1="152" x2="740" y2="1405" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="932" y1="152" x2="932" y2="1405" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- ================= 阶段 1：HTTP 握手与初始化 ================= -->
+  <rect x="38" y="178" width="490" height="30" rx="6" fill="#1D4ED8"/>
+  <text x="50" y="199" fill="#FFFFFF" font-size="16" font-weight="700">阶段一：HTTP 请求接入与 SSE 长连接握手 (web_server.py + app.py)</text>
+
+  <!-- Step 1 -->
+  <line x1="110" y1="236" x2="304" y2="236" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="122" y="227" fill="#0F172A" font-size="16" font-weight="600">① POST /api/query_stream (JSON Body)</text>
+
+  <!-- Step 2 -->
+  <line x1="312" y1="282" x2="118" y2="282" stroke="#2563EB" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-sse)"/>
+  <text x="125" y="273" fill="#1D4ED8" font-size="16" font-weight="600">② 返回 HTTP 200 text/event-stream 头 (L118)</text>
+
+  <!-- Step 3 -->
+  <line x1="312" y1="328" x2="519" y2="328" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="322" y="319" fill="#0F172A" font-size="16" font-weight="600">③ 调用 agent.run_stream(question) (L666-&gt;L493)</text>
+
+  <!-- Step 4 -->
+  <line x1="527" y1="378" x2="118" y2="378" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-sse)"/>
+  <rect x="175" y="352" width="320" height="24" rx="5" fill="#DBEAFE"/>
+  <text x="335" y="369" text-anchor="middle" fill="#1E40AF" font-size="15" font-weight="700">④ SSE [status] "正在连接模型..." (app.py:L503)</text>
+
+  <!-- ================= 阶段 2：第 1 轮循环 探查表结构 ================= -->
+  <rect x="38" y="428" width="560" height="30" rx="6" fill="#6D28D9"/>
+  <text x="50" y="449" fill="#FFFFFF" font-size="16" font-weight="700">阶段二：Agent 第 1 轮循环 (step_idx=0) —— 自动探查数据库表结构 (L505-L525)</text>
+
+  <!-- Step 5 -->
+  <line x1="527" y1="490" x2="732" y2="490" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="536" y="480" fill="#0F172A" font-size="16" font-weight="600">⑤ client.chat(messages[2条], BI_TOOLS) (L506)</text>
+
+  <!-- Step 6 -->
+  <line x1="740" y1="538" x2="535" y2="538" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-ret)"/>
+  <text x="542" y="528" fill="#065F46" font-size="16" font-weight="600">⑥ 返回 tool_calls: inspect_database_schema()</text>
+
+  <!-- Step 7 -->
+  <line x1="527" y1="584" x2="118" y2="584" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-sse)"/>
+  <rect x="155" y="558" width="350" height="24" rx="5" fill="#EDE9FE"/>
+  <text x="330" y="575" text-anchor="middle" fill="#5B21B6" font-size="15" font-weight="700">⑦ SSE [step] Step 1 · 探查电商数据库表结构 (L521)</text>
+
+  <!-- Step 8 -->
+  <line x1="527" y1="632" x2="924" y2="632" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="550" y="622" fill="#0F172A" font-size="16" font-weight="600">⑧ get_schema_summary() 只读查 sqlite_master + 2行采样 (L189)</text>
+
+  <!-- Step 9 -->
+  <line x1="932" y1="684" x2="535" y2="684" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-ret)"/>
+  <text x="545" y="674" fill="#065F46" font-size="16" font-weight="600">⑨ 返回 4 张表 DDL，追加进 messages (变为 4 条 · L524)</text>
+
+  <!-- ================= 阶段 3：第 2 轮循环 生成并执行 SQL ================= -->
+  <rect x="38" y="738" width="650" height="30" rx="6" fill="#047857"/>
+  <text x="50" y="759" fill="#FFFFFF" font-size="16" font-weight="700">阶段三：Agent 第 2 轮循环 (step_idx=1) —— 生成聚合 SQL、安全校验与秒画折线图 (L552-L593)</text>
+
+  <!-- Step 10 -->
+  <line x1="527" y1="802" x2="732" y2="802" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="536" y="792" fill="#0F172A" font-size="16" font-weight="600">⑩ client.chat(messages[4条], BI_TOOLS) (L506)</text>
+
+  <!-- Step 11 -->
+  <line x1="740" y1="850" x2="535" y2="850" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-ret)"/>
+  <text x="540" y="840" fill="#065F46" font-size="16" font-weight="600">⑪ 返回 execute_bi_sql(SELECT order_month..., chart="line")</text>
+
+  <!-- Step 12 -->
+  <line x1="527" y1="898" x2="118" y2="898" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-sse)"/>
+  <rect x="148" y="872" width="360" height="24" rx="5" fill="#D1FAE5"/>
+  <text x="328" y="889" text-anchor="middle" fill="#065F46" font-size="15" font-weight="700">⑫ SSE [step] Step 2 · 展示只读 SQL 查询代码 (L554)</text>
+
+  <!-- Step 13 -->
+  <line x1="527" y1="948" x2="924" y2="948" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="545" y="938" fill="#0F172A" font-size="16" font-weight="600">⑬ 词法护栏 validate_readonly_sql(L173) + mode=ro 只读执行(L208)</text>
+
+  <!-- Step 14 -->
+  <line x1="932" y1="996" x2="535" y2="996" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrow-ret)"/>
+  <text x="545" y="986" fill="#065F46" font-size="16" font-weight="600">⑭ 返回 2026-06~11 共 6 行营收数据，messages 变为 6 条 (L584)</text>
+
+  <!-- Step 15 -->
+  <line x1="527" y1="1048" x2="118" y2="1048" stroke="#2563EB" stroke-width="2.8" marker-end="url(#arrow-sse)"/>
+  <rect x="132" y="1020" width="382" height="26" rx="6" fill="#2563EB"/>
+  <text x="323" y="1038" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">⑮ SSE [sql_result] 前端不等文字立刻画出折线图！(L569)</text>
+
+  <!-- ================= 阶段 4：真流式生成商业归因报告 ================= -->
+  <rect x="38" y="1098" width="635" height="30" rx="6" fill="#B45309"/>
+  <text x="50" y="1119" fill="#FFFFFF" font-size="16" font-weight="700">阶段四：流式生成商业归因报告并关闭连接 (app.py:L595-L606 + llm_client.py:L236)</text>
+
+  <!-- Step 16 -->
+  <line x1="527" y1="1162" x2="118" y2="1162" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-sse)"/>
+  <text x="145" y="1153" fill="#1D4ED8" font-size="16" font-weight="600">⑯ SSE [status] "数据查询完毕，正在流式生成报告..." (L596)</text>
+
+  <!-- Step 17 -->
+  <line x1="527" y1="1212" x2="732" y2="1212" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow-solid)"/>
+  <text x="536" y="1202" fill="#0F172A" font-size="16" font-weight="600">⑰ client.stream_text(summary_messages[7条], stream=True) (L603)</text>
+
+  <!-- Step 18 Loop Box -->
+  <rect x="95" y="1232" width="665" height="92" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="110" y="1254" fill="#92400E" font-size="15" font-weight="700">[Loop 逐字流式循环] 每收到大模型一小块 delta.content 立即透传：</text>
+  <line x1="740" y1="1276" x2="535" y2="1276" stroke="#059669" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-ret)"/>
+  <text x="555" y="1269" fill="#065F46" font-size="15" font-weight="600">⑱ 产出增量文本 piece (llm_client.py:L293)</text>
+  <line x1="527" y1="1306" x2="118" y2="1306" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-sse)"/>
+  <text x="165" y="1299" fill="#1D4ED8" font-size="15" font-weight="700">⑱ 连续 yield -&gt; SSE [token] {"text": piece} 打字机输出 (app.py:L604)</text>
+
+  <!-- Step 19 -->
+  <line x1="527" y1="1362" x2="118" y2="1362" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrow-sse)"/>
+  <text x="145" y="1353" fill="#1E3A8A" font-size="16" font-weight="700">⑲ SSE [done] {"model": "..."} 并 return (L605) -&gt; 网关关闭连接 (L168)</text>
+</svg>

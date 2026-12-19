@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1560" width="1140" height="1560" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="e-sol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="e-sse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="e-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="1560" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <rect x="24" y="18" width="1092" height="54" rx="10" fill="#0F172A"/>
+  <text x="570" y="52" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">
+    Enterprise AI Project 生产级全链路时序图 (FastAPI + RBAC + Redis + MCP审计 + 本地 MySQL 9张表)
+  </text>
+
+  <!-- 6 泳道头 -->
+  <rect x="22" y="88" width="148" height="64" rx="10" fill="#2563EB"/>
+  <text x="96" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">React 指挥台</text>
+  <text x="96" y="140" text-anchor="middle" fill="#DBEAFE" font-size="13">Home (:8885)</text>
+
+  <rect x="188" y="88" width="174" height="64" rx="10" fill="#0891B2"/>
+  <text x="275" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">FastAPI + RBAC</text>
+  <text x="275" y="140" text-anchor="middle" fill="#CFFAFE" font-size="13">main.py / chat.py</text>
+
+  <rect x="380" y="88" width="176" height="64" rx="10" fill="#7C3AED"/>
+  <text x="468" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">Orchestrator</text>
+  <text x="468" y="140" text-anchor="middle" fill="#EDE9FE" font-size="13">orchestrator.py</text>
+
+  <rect x="574" y="88" width="166" height="64" rx="10" fill="#DC2626"/>
+  <text x="657" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">Redis 记忆与限流</text>
+  <text x="657" y="140" text-anchor="middle" fill="#FEE2E2" font-size="13">app/db/redis.py</text>
+
+  <rect x="758" y="88" width="174" height="64" rx="10" fill="#D97706"/>
+  <text x="845" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">MCPHub + stdio</text>
+  <text x="845" y="140" text-anchor="middle" fill="#FEF3C7" font-size="13">mcp_hub.py + 子进程</text>
+
+  <rect x="950" y="88" width="166" height="64" rx="10" fill="#059669"/>
+  <text x="1033" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">MySQL 9表连接池</text>
+  <text x="1033" y="140" text-anchor="middle" fill="#D1FAE5" font-size="13">rw_engine / ro_engine</text>
+
+  <!-- 四阶段底色 -->
+  <rect x="24" y="168" width="1092" height="310" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="24" y="492" width="1092" height="535" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
+  <rect x="24" y="1040" width="1092" height="290" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+  <rect x="24" y="1344" width="1092" height="192" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+
+  <!-- 生命线 -->
+  <line x1="96" y1="152" x2="96" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="275" y1="152" x2="275" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="468" y1="152" x2="468" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="657" y1="152" x2="657" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="845" y1="152" x2="845" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="1033" y1="152" x2="1033" y2="1525" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- 阶段 1 -->
+  <rect x="38" y="178" width="765" height="30" rx="6" fill="#1D4ED8"/>
+  <text x="50" y="199" fill="#FFFFFF" font-size="16" font-weight="700">阶段一：FastAPI 网关鉴权、Trace 埋点、注入护栏、Redis 限流与用户消息落库 (chat.py + orchestrator.py)</text>
+
+  <line x1="96" y1="242" x2="267" y2="242" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="105" y="232" fill="#0F172A" font-size="15" font-weight="600">① POST /api/v1/chat/stream (Bearer JWT + X-User-Role + ChatStreamRequest)</text>
+
+  <line x1="275" y1="286" x2="460" y2="286" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="282" y="276" fill="#0F172A" font-size="15" font-weight="600">② Depends(get_current_user) 校验身份 + Pydantic 强校验 -&gt; run_chat_stream (L494)</text>
+
+  <line x1="468" y1="332" x2="649" y2="332" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="476" y="322" fill="#0F172A" font-size="15" font-weight="600">③ check_prompt_injection(L500) + redis_coord.check_rate_limit 分钟级限流(L501)</text>
+
+  <line x1="468" y1="380" x2="1025" y2="380" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="480" y="370" fill="#0F172A" font-size="15" font-weight="600">④ _ensure_session_and_save_user_msg 写入 ai_chat_sessions 与 ai_chat_messages (L505)</text>
+
+  <line x1="468" y1="442" x2="104" y2="442" stroke="#2563EB" stroke-width="2.4" marker-end="url(#e-sse)"/>
+  <rect x="120" y="415" width="380" height="24" rx="5" fill="#DBEAFE"/>
+  <text x="310" y="432" text-anchor="middle" fill="#1E40AF" font-size="15" font-weight="700">⑤ StreamingResponse 推送 SSE [session_init] (含 trace_id · L508)</text>
+
+  <!-- 阶段 2 -->
+  <rect x="38" y="502" width="790" height="30" rx="6" fill="#6D28D9"/>
+  <text x="50" y="523" fill="#FFFFFF" font-size="16" font-weight="700">阶段二：Redis 滑动窗口读取 + Supervisor 路由 + MCP 双传输并发调用与 MySQL 审计落库 (L519-L548)</text>
+
+  <line x1="468" y1="566" x2="649" y2="566" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="476" y="556" fill="#0F172A" font-size="15" font-weight="600">⑥ get_recent_turns(sid, max_turns=4) 拉取滑动窗口记忆 -&gt; _plan_route() (L519-520)</text>
+
+  <line x1="468" y1="608" x2="104" y2="608" stroke="#2563EB" stroke-width="2.2" marker-end="url(#e-sse)"/>
+  <text x="118" y="599" fill="#1D4ED8" font-size="15" font-weight="700">⑦ SSE [plan] 点亮前端多智能体拓扑卡，启动 asyncio.Queue 并发执行 3 专家 (L521-534)</text>
+
+  <!-- 并发专家框 -->
+  <rect x="78" y="628" width="1002" height="378" rx="9" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="95" y="654" fill="#5B21B6" font-size="15.5" font-weight="700">[3 专职专家通过 mcp_hub.call_tool 并发执行 —— 每次调用自动写入 MySQL ai_mcp_audit_logs 审计表！]</text>
+
+  <line x1="468" y1="694" x2="1025" y2="694" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="480" y="684" fill="#0F172A" font-size="15" font-weight="600">⑧ DataAnalyst -&gt; mcp-erp-mysql: 表级白名单护栏 + ro_engine 只读连接池执行 SELECT (mysql.py:L86)</text>
+  <line x1="468" y1="734" x2="104" y2="734" stroke="#2563EB" stroke-width="2.4" marker-end="url(#e-sse)"/>
+  <text x="118" y="725" fill="#1D4ED8" font-size="15" font-weight="700">⑨ 实时推送 SSE [sql_result] 前端渲染柱状/折线/明细表 (支持一键切视图与导出 CSV · L467)</text>
+
+  <line x1="468" y1="784" x2="837" y2="784" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="480" y="774" fill="#0F172A" font-size="15" font-weight="600">⑩ KnowledgeRAG -&gt; mcp-knowledge-rag: 按 user.role/dept_id 执行 Pre-filtering 过滤 + 父块回表</text>
+  <line x1="468" y1="826" x2="104" y2="826" stroke="#2563EB" stroke-width="2.4" marker-end="url(#e-sse)"/>
+  <text x="118" y="817" fill="#5B21B6" font-size="15" font-weight="700">⑪ 推送 SSE [rag_citations] (若为 analyst 角色则自动屏蔽 FINANCE 财务机密 DOC-03 · L471)</text>
+
+  <line x1="468" y1="878" x2="837" y2="878" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="480" y="868" fill="#0F172A" font-size="15" font-weight="600">⑫ OpsExecutor -&gt; mcp-ops-stdio 子进程 (JSON-RPC 2.0): 查天气 + propose_hitl_action</text>
+  <line x1="845" y1="922" x2="1025" y2="922" stroke="#059669" stroke-width="2.2" marker-end="url(#e-ret)"/>
+  <text x="595" y="913" fill="#065F46" font-size="15" font-weight="600">⑬ 子进程写入 ai_hitl_approvals(PENDING) + 主进程写入 ai_mcp_audit_logs (mcp_hub:L286)</text>
+  <line x1="468" y1="974" x2="104" y2="974" stroke="#2563EB" stroke-width="2.5" marker-end="url(#e-sse)"/>
+  <text x="118" y="965" fill="#B45309" font-size="15" font-weight="700">⑭ 推送 SSE [hitl_proposal] 右侧审批中心实时新增 PENDING 审批单 (L477)</text>
+
+  <!-- 阶段 3 -->
+  <rect x="38" y="1050" width="800" height="30" rx="6" fill="#B45309"/>
+  <text x="50" y="1071" fill="#FFFFFF" font-size="16" font-weight="700">阶段三：真实上游 stream=True 逐字透传 + TTFT 首字延迟计量 + UI 快照落库 MySQL (L550-L593)</text>
+
+  <text x="108" y="1116" fill="#0F172A" font-size="15.5" font-weight="600">⑮ stream_synthesis(stream=True) 收到第 1 个 Token 时触发 tracer.mark_first_token() 记录真实 TTFT (L556)</text>
+  <line x1="468" y1="1164" x2="104" y2="1164" stroke="#2563EB" stroke-width="2.5" marker-end="url(#e-sse)"/>
+  <text x="118" y="1154" fill="#1D4ED8" font-size="15.5" font-weight="700">⑯ 连续推送 SSE [token] (带 X-Accel-Buffering: no 响应头防 Nginx 缓冲卡顿 · chat.py:L135)</text>
+
+  <line x1="468" y1="1222" x2="1025" y2="1222" stroke="#059669" stroke-width="2.4" marker-end="url(#e-ret)"/>
+  <text x="478" y="1212" fill="#065F46" font-size="15" font-weight="700">⑰ 写入 MySQL ai_chat_messages (含 tool_calls / citations / ui_payload 图表快照 / ttft_ms · L565)</text>
+
+  <line x1="468" y1="1274" x2="649" y2="1274" stroke="#334155" stroke-width="2.2" marker-end="url(#e-sol)"/>
+  <text x="478" y="1264" fill="#0F172A" font-size="15" font-weight="600">⑱ redis_coord.append_turn 更新滑动窗口 -&gt; 推 SSE [done] 返回 Trace 遥测指标 (L584-593)</text>
+  <line x1="468" y1="1308" x2="104" y2="1308" stroke="#2563EB" stroke-width="2.4" marker-end="url(#e-sse)"/>
+
+  <!-- 阶段 4 -->
+  <rect x="38" y="1354" width="770" height="30" rx="6" fill="#047857"/>
+  <text x="50" y="1375" fill="#FFFFFF" font-size="16" font-weight="700">阶段四：后续生产闭环 —— RBAC 管理员审批改库存 / 点踩回流 BadCase / 6 项自动化基准评测</text>
+
+  <text x="54" y="1420" fill="#0F172A" font-size="15" font-weight="600">• 审批闭环 (hitl.py:L42): Depends(require_admin) 拦截非管理员(403)；批准后原子扣减上海仓、增加深圳仓 stock_qty</text>
+  <text x="54" y="1456" fill="#0F172A" font-size="15" font-weight="600">• 反馈闭环 (chat.py:L140): 点击 👎 点踩将 ai_chat_messages.feedback_rating 置为 -1，自动进入 LLMOps BadCase 池</text>
+  <text x="54" y="1492" fill="#065F46" font-size="15" font-weight="700">• 评测闭环 (eval_service.py:L25): 一键实测 MySQL 内核只读拒写等 6 项用例，报告持久化入库 ai_eval_runs 表</text>
+</svg>

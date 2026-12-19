@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1420" width="1080" height="1420" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="c-sol" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="c-sse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="c-ret" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="1420" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+
+  <rect x="24" y="18" width="1032" height="54" rx="10" fill="#0F172A"/>
+  <text x="540" y="52" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">
+    CodeHelm (03项目) 4 阶段多智能体并发审计与沙箱自愈 SSE 全链路时序图（案例：秒杀下单漏洞靶场）
+  </text>
+
+  <!-- 5 泳道头 -->
+  <rect x="26" y="88" width="155" height="64" rx="10" fill="#2563EB"/>
+  <text x="103" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">React 控制台</text>
+  <text x="103" y="140" text-anchor="middle" fill="#DBEAFE" font-size="14">Home (:8883)</text>
+
+  <rect x="206" y="88" width="195" height="64" rx="10" fill="#7C3AED"/>
+  <text x="303" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">CodeHelmOrchestrator</text>
+  <text x="303" y="140" text-anchor="middle" fill="#EDE9FE" font-size="14">app.py (:8003)</text>
+
+  <rect x="426" y="88" width="185" height="64" rx="10" fill="#DC2626"/>
+  <text x="518" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">隔离沙箱 unittest</text>
+  <text x="518" y="140" text-anchor="middle" fill="#FEE2E2" font-size="14">subprocess (L207)</text>
+
+  <rect x="636" y="88" width="195" height="64" rx="10" fill="#0891B2"/>
+  <text x="733" y="116" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700">Security + Perf 双专家</text>
+  <text x="733" y="140" text-anchor="middle" fill="#CFFAFE" font-size="14">asyncio.gather 并发</text>
+
+  <rect x="856" y="88" width="198" height="64" rx="10" fill="#059669"/>
+  <text x="955" y="116" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">Lead Fixer 修复官</text>
+  <text x="955" y="140" text-anchor="middle" fill="#D1FAE5" font-size="14">补丁生成 + Unified Diff</text>
+
+  <!-- 四大 Stage 色块 -->
+  <rect x="24" y="168" width="1032" height="275" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+  <rect x="24" y="458" width="1032" height="300" rx="10" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <rect x="24" y="772" width="1032" height="445" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <rect x="24" y="1232" width="1032" height="162" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+
+  <!-- 生命线 -->
+  <line x1="103" y1="152" x2="103" y2="1385" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="303" y1="152" x2="303" y2="1385" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="518" y1="152" x2="518" y2="1385" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="733" y1="152" x2="733" y2="1385" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+  <line x1="955" y1="152" x2="955" y2="1385" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+  <!-- Stage 1 -->
+  <rect x="38" y="178" width="590" height="30" rx="6" fill="#DC2626"/>
+  <text x="50" y="199" fill="#FFFFFF" font-size="16" font-weight="700">Stage 1：沙箱运行红队单测，真实复现原始漏洞 (app.py:L351-L355)</text>
+
+  <line x1="103" y1="242" x2="295" y2="242" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="112" y="232" fill="#0F172A" font-size="15.5" font-weight="600">① POST /api/run_pipeline {buggy_code, test_code} (L481)</text>
+
+  <line x1="303" y1="288" x2="111" y2="288" stroke="#2563EB" stroke-width="2.2" marker-end="url(#c-sse)"/>
+  <text x="118" y="278" fill="#1D4ED8" font-size="15.5" font-weight="600">② SSE [stage: pre_test] 顶部进度条点亮第 1 步 (L352)</text>
+
+  <line x1="303" y1="336" x2="510" y2="336" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="312" y="326" fill="#0F172A" font-size="15.5" font-weight="600">③ to_thread(run_sandbox_unittest) 临时目录跑单测 (L353-&gt;L207)</text>
+
+  <line x1="518" y1="382" x2="311" y2="382" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#c-sol)"/>
+  <text x="318" y="372" fill="#991B1B" font-size="15.5" font-weight="700">④ passed=False！红队击穿 SQL注入 / 负数刷钱 / 超卖用例</text>
+
+  <line x1="303" y1="424" x2="111" y2="424" stroke="#2563EB" stroke-width="2.4" marker-end="url(#c-sse)"/>
+  <text x="118" y="415" fill="#1D4ED8" font-size="15.5" font-weight="700">⑤ SSE [test_report] (before_fix) 前端展示真实失败堆栈 (L354)</text>
+
+  <!-- Stage 2 -->
+  <rect x="38" y="468" width="665" height="30" rx="6" fill="#0E7490"/>
+  <text x="50" y="489" fill="#FFFFFF" font-size="16" font-weight="700">Stage 2：Security 与 Perf 双专家并发代码会诊 —— 耗时减半 (app.py:L357-L380)</text>
+
+  <line x1="303" y1="530" x2="111" y2="530" stroke="#2563EB" stroke-width="2.2" marker-end="url(#c-sse)"/>
+  <text x="118" y="520" fill="#1D4ED8" font-size="15.5" font-weight="600">⑥ SSE [stage: parallel_audit] 点亮第 2 步 (L357)</text>
+
+  <!-- Par 并发框 -->
+  <rect x="288" y="548" width="485" height="136" rx="8" fill="#FFFFFF" stroke="#06B6D4" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="302" y="571" fill="#0E7490" font-size="15" font-weight="700">[asyncio.gather 双协程同时发出 HTTPS 请求 · L358-L372]</text>
+  <line x1="303" y1="598" x2="725" y2="598" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="320" y="590" fill="#0F172A" font-size="15" font-weight="600">⑦A sec_task: SECURITY_PROMPT 审计注入与资金漏洞 (L358)</text>
+  <line x1="303" y1="636" x2="725" y2="636" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="320" y="628" fill="#0F172A" font-size="15" font-weight="600">⑦B perf_task: PERF_PROMPT 审计超卖与边界崩溃 (L365)</text>
+  <line x1="733" y1="670" x2="311" y2="670" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#c-ret)"/>
+  <text x="330" y="662" fill="#065F46" font-size="15" font-weight="700">⑧ 两路同时汇聚返回 sec_resp &amp; perf_resp (L372)</text>
+
+  <line x1="303" y1="732" x2="111" y2="732" stroke="#2563EB" stroke-width="2.6" marker-end="url(#c-sse)"/>
+  <rect x="122" y="704" width="380" height="25" rx="5" fill="#CFFAFE"/>
+  <text x="312" y="722" text-anchor="middle" fill="#155E75" font-size="15" font-weight="700">⑨ SSE [audit_done] 前端双栏并排展示两份专家诊断 (L373)</text>
+
+  <!-- Stage 3 -->
+  <rect x="38" y="782" width="695" height="30" rx="6" fill="#047857"/>
+  <text x="50" y="803" fill="#FFFFFF" font-size="16" font-weight="700">Stage 3：首席修复官生成补丁 + 沙箱回归自愈循环 (最多重试 3 轮 · app.py:L386-L442)</text>
+
+  <rect x="85" y="824" width="950" height="378" rx="9" fill="#FFFFFF" stroke="#10B981" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="102" y="849" fill="#065F46" font-size="15.5" font-weight="700">[Loop 自愈循环 for attempt in range(1, 4) · L386] —— 单测不过绝不放行：</text>
+
+  <line x1="303" y1="880" x2="111" y2="880" stroke="#2563EB" stroke-width="2.2" marker-end="url(#c-sse)"/>
+  <text x="118" y="871" fill="#1D4ED8" font-size="15" font-weight="600">⑩ SSE [stage: fixing] 点亮第 3 步 (第 attempt 轮修复 · L387)</text>
+
+  <line x1="303" y1="930" x2="947" y2="930" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="325" y="920" fill="#0F172A" font-size="15.5" font-weight="600">⑪ 拼装 5 合 1 上下文 (源码+双报告+单测+上次失败堆栈) 请求 Fixer (L391-L404)</text>
+
+  <line x1="955" y1="980" x2="311" y2="980" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#c-ret)"/>
+  <text x="330" y="970" fill="#065F46" font-size="15.5" font-weight="600">⑫ extract_python_code 提取修复源码 + difflib 算 Git Unified Diff (L405, L408)</text>
+
+  <line x1="303" y1="1032" x2="510" y2="1032" stroke="#334155" stroke-width="2.2" marker-end="url(#c-sol)"/>
+  <text x="315" y="1022" fill="#0F172A" font-size="15.5" font-weight="600">⑬ 再次投入隔离沙箱运行全量 unittest 回归测试 (L406)</text>
+
+  <line x1="518" y1="1082" x2="311" y2="1082" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#c-ret)"/>
+  <text x="318" y="1072" fill="#065F46" font-size="15.5" font-weight="700">⑭ 返回 verify_res["passed"] (若仍失败则更新堆栈进下一轮 attempt+1 · L440)</text>
+
+  <line x1="303" y1="1142" x2="111" y2="1142" stroke="#2563EB" stroke-width="2.6" marker-end="url(#c-sse)"/>
+  <rect x="122" y="1114" width="388" height="25" rx="5" fill="#059669"/>
+  <text x="316" y="1132" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">⑮ SSE [fix_attempt] 前端实时渲染 Git Diff 补丁与测试结果 (L417)</text>
+  <text x="315" y="1182" fill="#047857" font-size="15" font-weight="700">► 当 verify_res["passed"] == True (returncode == 0) 时立即跳出循环进入验收 (L429)</text>
+
+  <!-- Stage 4 -->
+  <rect x="38" y="1242" width="560" height="30" rx="6" fill="#1D4ED8"/>
+  <text x="50" y="1263" fill="#FFFFFF" font-size="16" font-weight="700">Stage 4：100% PASS 闭环验收与一键采纳补丁 (app.py:L430-L438)</text>
+
+  <line x1="303" y1="1315" x2="111" y2="1315" stroke="#2563EB" stroke-width="2.6" marker-end="url(#c-sse)"/>
+  <text x="118" y="1305" fill="#1E3A8A" font-size="16" font-weight="700">⑯ SSE [done] {success: true, attempts: 1} 并 return 关闭连接 (L430-L438)</text>
+  <text x="118" y="1362" fill="#0F172A" font-size="15.5" font-weight="600">⑰ 开发者在前端点击【✨ 一键采纳补丁】将 fixed_code 回填至左侧源码编辑器</text>
+</svg>

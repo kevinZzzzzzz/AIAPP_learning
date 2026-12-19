@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 580" width="1040" height="580" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="580" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="992" height="48" rx="9" fill="#0F172A"/>
+  <text x="520" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    HybridRAGEngine 双路融合检索原理 (L145-L205) 与防资损工单判定闭环 (L437-L485)
+  </text>
+
+  <!-- 左半区：Hybrid RAG 算法 -->
+  <rect x="26" y="84" width="485" height="470" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.8"/>
+  <text x="268" y="114" text-anchor="middle" fill="#1E3A8A" font-size="17" font-weight="700">A. 零外部依赖 Hybrid Search 算法管线 (app.py:L85-L205)</text>
+
+  <rect x="52" y="134" width="432" height="56" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="268" y="157" text-anchor="middle" fill="#1D4ED8" font-size="15" font-weight="700">1. tokenize_mixed 中英混合分词 (L85-L95)</text>
+  <text x="268" y="179" text-anchor="middle" fill="#475569" font-size="13">英文/数字词元 + 中文单字 + 中文双字词(Bi-gram)</text>
+
+  <rect x="46" y="216" width="210" height="92" rx="8" fill="#EDE9FE" stroke="#8B5CF6"/>
+  <text x="151" y="242" text-anchor="middle" fill="#5B21B6" font-size="15" font-weight="700">2A. BM25 稀疏打分 (L153)</text>
+  <text x="151" y="266" text-anchor="middle" fill="#4C1D95" font-size="13">k1=1.5, b=0.75</text>
+  <text x="151" y="288" text-anchor="middle" fill="#6D28D9" font-size="12.5">精准锁死 "15天/30天/P0"</text>
+
+  <rect x="278" y="216" width="212" height="92" rx="8" fill="#ECFEFF" stroke="#06B6D4"/>
+  <text x="384" y="242" text-anchor="middle" fill="#0E7490" font-size="15" font-weight="700">2B. TF-IDF 稠密余弦 (L169)</text>
+  <text x="384" y="266" text-anchor="middle" fill="#155E75" font-size="13">L2 归一化 Bi-gram 向量</text>
+  <text x="384" y="288" text-anchor="middle" fill="#0891B2" font-size="12.5">捕获口语化同义表述</text>
+
+  <rect x="52" y="336" width="432" height="72" rx="8" fill="#1E293B"/>
+  <text x="268" y="364" text-anchor="middle" fill="#38BDF8" font-size="15" font-weight="700">3. RRF 倒数排名融合重排 (L186-L197)</text>
+  <text x="268" y="390" text-anchor="middle" fill="#E2E8F0" font-size="14">score = 1 / (60 + rank_bm25) + 1 / (60 + rank_cosine)</text>
+
+  <rect x="52" y="428" width="432" height="104" rx="8" fill="#FFFFFF" stroke="#3B82F6"/>
+  <text x="268" y="454" text-anchor="middle" fill="#1E40AF" font-size="15" font-weight="700">4. 返回 Top-4 切片并推送 SSE [rag_hits] (L454)</text>
+  <text x="268" y="479" text-anchor="middle" fill="#334155" font-size="13">同时命中 SOP-01#P2 (15天价保公式) 与 SOP-03#P2 (黑金延至30天)</text>
+  <text x="268" y="502" text-anchor="middle" fill="#059669" font-size="13" font-weight="600">跨文档碎片拼合，避免把 22 天黑金客户误判为超期！</text>
+
+  <!-- 右半区：防资损工单决策树 -->
+  <rect x="530" y="84" width="484" height="470" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <text x="772" y="114" text-anchor="middle" fill="#065F46" font-size="17" font-weight="700">B. 订单资格交叉核验与建单分支 (app.py:L368-L375)</text>
+
+  <rect x="556" y="136" width="432" height="66" rx="8" fill="#FFFFFF" stroke="#10B981"/>
+  <text x="772" y="162" text-anchor="middle" fill="#047857" font-size="15" font-weight="700">核查 SQLite customer_orders 表 (L254)</text>
+  <text x="772" y="185" text-anchor="middle" fill="#334155" font-size="13">提取 vip_tier / days_since_order / paid_unit_price / current_mall_price</text>
+
+  <rect x="612" y="226" width="320" height="54" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="772" y="259" text-anchor="middle" fill="#92400E" font-size="15.5" font-weight="700">days &lt;= 会员对应价保期 且 有差价？</text>
+
+  <!-- 满足分支 -->
+  <rect x="548" y="314" width="218" height="218" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <text x="657" y="342" text-anchor="middle" fill="#059669" font-size="15" font-weight="700">✅ 满足条件 (如王哲22天&lt;=30天)</text>
+  <text x="560" y="372" fill="#334155" font-size="13">1. 算差价: (4999-4599)*1 = 400元</text>
+  <text x="560" y="398" fill="#334155" font-size="13">2. 黑金定级: priority = "P0"</text>
+  <text x="560" y="424" fill="#334155" font-size="13">3. 调 create_support_ticket (L467)</text>
+  <text x="560" y="450" fill="#047857" font-size="13" font-weight="700">4. INSERT 写入 support_tickets</text>
+  <text x="560" y="476" fill="#2563EB" font-size="13" font-weight="700">5. 推 SSE [ticket_created]</text>
+  <text x="560" y="502" fill="#334155" font-size="13">6. 回复工单号 + [SOP#] 角标</text>
+
+  <!-- 拒绝分支 -->
+  <rect x="780" y="314" width="218" height="218" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/>
+  <text x="889" y="342" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="700">❌ 不符条件 (如李娜58天&gt;15天)</text>
+  <text x="792" y="375" fill="#7F1D1D" font-size="13">1. 严禁调用 create_support_ticket</text>
+  <text x="792" y="405" fill="#7F1D1D" font-size="13">2. 零数据库写操作 (防客服资损)</text>
+  <text x="792" y="435" fill="#334155" font-size="13">3. 直接进入回复阶段 (L439)</text>
+  <text x="792" y="465" fill="#334155" font-size="13">4. 礼貌附上 [SOP-01#P2] 条款</text>
+  <text x="792" y="495" fill="#334155" font-size="13">   解释普通会员 15 天价保规则</text>
+</svg>

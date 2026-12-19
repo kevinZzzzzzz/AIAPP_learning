@@ -519,7 +519,8 @@ class DataPulseAgent:
                 args = tc.arguments
                 if tc.name == "inspect_database_schema":
                     yield {"event": "step", "data": {"step": step_idx + 1, "tool": tc.name, "title": "探查电商数据库表结构与字段关系"}}
-                    schema_text = get_schema_summary()
+                    # DDL 是 Data Definition Language（数据定义语言） 的缩写，简单理解就是用来定义或修改数据库“表结构骨架”的 SQL 语句
+                    schema_text = get_schema_summary() # DDL
                     print(f"schema_text: {schema_text}")
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": schema_text})
 
@@ -600,6 +601,8 @@ class DataPulseAgent:
                                 else "请基于以上真实 SQL 查询结果，用 Markdown 输出简洁专业的商业洞察报告（包含核心指标、归因分析与可执行建议）。"
                             )
                             summary_messages = messages + [{"role": "user", "content": summary_prompt}]
+                            
+                            # 打字机输出
                             async for piece in self.client.stream_text(summary_messages, temperature=0.3):
                                 yield {"event": "token", "data": {"text": piece}}
                             yield {"event": "done", "data": {"model": self.client.active_model}}
