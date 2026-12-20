@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 540" width="1060" height="540" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="1060" height="540" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="48" rx="9" fill="#1E293B"/>
+  <text x="530" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    企业级生产架构三大核心隔离设计：冷热双层记忆 · RBAC 检索前过滤 (Pre-filtering) · 数据库表级白名单只读池
+  </text>
+
+  <!-- 卡片 1：Redis 热记忆 vs MySQL 冷历史 -->
+  <rect x="26" y="86" width="328" height="428" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <rect x="26" y="86" width="328" height="42" rx="12" fill="#2563EB"/>
+  <text x="190" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">1. 冷热双层会话记忆架构</text>
+
+  <rect x="42" y="144" width="296" height="156" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="54" y="168" fill="#B91C1C" font-size="14" font-weight="700">🔥 热记忆层：Redis 滑动窗口 (redis.py:L60)</text>
+  <text x="54" y="192" fill="#334155" font-size="12.5">• Key: ent_ai:mem:{session_uid} (TTL 24h)</text>
+  <text x="54" y="214" fill="#334155" font-size="12.5">• 只存最近 4 轮 {q, a[:240]} 极简摘要</text>
+  <text x="54" y="236" fill="#334155" font-size="12.5">• 喂给 _plan_route 理解指代（如“那广州呢？”）</text>
+  <text x="54" y="260" fill="#DC2626" font-size="12" font-weight="700">✅ 即使聊了 100 轮，Prompt Token 始终恒定！</text>
+  <text x="54" y="282" fill="#64748B" font-size="11.5">(本地未起 Redis 时自动无感切换进程内存字典)</text>
+
+  <rect x="42" y="316" width="296" height="176" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="54" y="340" fill="#1E40AF" font-size="14" font-weight="700">🧊 冷存储层：MySQL 全量归档 (chat.py:L106)</text>
+  <text x="54" y="364" fill="#334155" font-size="12.5">• 表: ai_chat_sessions + ai_chat_messages</text>
+  <text x="54" y="386" fill="#334155" font-size="12.5">• 永久保存完整 Markdown、图表 ui_payload、</text>
+  <text x="54" y="408" fill="#334155" font-size="12.5">  工具耗时 spans、首字延迟 TTFT 与赞踩反馈</text>
+  <text x="54" y="434" fill="#1D4ED8" font-size="12" font-weight="700">✅ 专供前端侧边栏回看历史与 DBeaver 复盘</text>
+  <text x="54" y="456" fill="#1D4ED8" font-size="12" font-weight="700">   BadCase，绝不整表塞回大模型！</text>
+
+  <!-- 卡片 2：RBAC 部门权限 Pre-filtering + 父子切片 -->
+  <rect x="368" y="86" width="328" height="428" rx="12" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2"/>
+  <rect x="368" y="86" width="328" height="42" rx="12" fill="#7C3AED"/>
+  <text x="532" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">2. RBAC 预过滤 + 父子文档 RAG</text>
+
+  <rect x="384" y="144" width="296" height="166" rx="8" fill="#F5F3FF" stroke="#C4B5FD"/>
+  <text x="396" y="168" fill="#5B21B6" font-size="14" font-weight="700">🛡️ 第一步：检索前标量过滤 (rag_service:L98)</text>
+  <text x="396" y="192" fill="#334155" font-size="12.5">allowed = [c for c in chunks if</text>
+  <text x="396" y="212" fill="#334155" font-size="12.5">  user.role=="admin" or c.dept_id in ("ALL",dept)]</text>
+  <text x="396" y="238" fill="#059669" font-size="12.5" font-weight="700">• Admin (dept=ALL)：可见 DOC-01/02/03</text>
+  <text x="396" y="262" fill="#DC2626" font-size="12.5" font-weight="700">• Analyst (dept=OPS)：DOC-03(财务高管红线)</text>
+  <text x="396" y="284" fill="#DC2626" font-size="12" font-weight="600">  在算相似度前就被物理剔除，零泄密可能！</text>
+
+  <rect x="384" y="326" width="296" height="166" rx="8" fill="#FAF5FF" stroke="#D8B4FE"/>
+  <text x="396" y="350" fill="#6D28D9" font-size="14" font-weight="700">🌲 第二步：子块检索 -&gt; 父块回表 (L44-84)</text>
+  <text x="396" y="374" fill="#334155" font-size="12.5">• 入库时切为 Parent(完整章节) + Child(细粒度段)</text>
+  <text x="396" y="398" fill="#334155" font-size="12.5">• BM25 + 向量 RRF 只在 Child 子切片上精准匹配</text>
+  <text x="396" y="422" fill="#334155" font-size="12.5">• 命中后通过 parent_chunk_uid 关联带回</text>
+  <text x="396" y="444" fill="#5B21B6" font-size="12.5" font-weight="700">  parent_excerpt 完整章节上下文喂给模型</text>
+  <text x="396" y="468" fill="#059669" font-size="12" font-weight="600">✅ 兼顾“小切片检索准”与“大切片上下文全”！</text>
+
+  <!-- 卡片 3：AI SQL 表级白名单 + 双连接池物理隔离 -->
+  <rect x="710" y="86" width="324" height="428" rx="12" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="710" y="86" width="324" height="42" rx="12" fill="#059669"/>
+  <text x="872" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">3. AI SQL 表白名单与双连接池</text>
+
+  <rect x="726" y="144" width="292" height="156" rx="8" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="738" y="168" fill="#92400E" font-size="14" font-weight="700">🚧 第一道墙：guardrails.py (L31-48)</text>
+  <text x="738" y="192" fill="#334155" font-size="12.5">• 仅放行单条 SELECT / WITH 查询</text>
+  <text x="738" y="216" fill="#334155" font-size="12.5">• 拦截 DROP/UPDATE/INTO OUTFILE/SLEEP</text>
+  <text x="738" y="242" fill="#B91C1C" font-size="12.5" font-weight="700">• 隐私系统表黑名单拦截：</text>
+  <text x="738" y="264" fill="#7F1D1D" font-size="12">  即使写 SELECT * FROM ai_chat_messages</text>
+  <text x="738" y="284" fill="#7F1D1D" font-size="12">  想偷看别人聊天记录，也会被当场拒绝！</text>
+
+  <rect x="726" y="316" width="292" height="176" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="738" y="340" fill="#065F46" font-size="14" font-weight="700">🔒 第二道墙：SQLAlchemy 双引擎 (mysql:L28)</text>
+  <text x="738" y="366" fill="#334155" font-size="12.5">• 业务系统写表：走 rw_engine 读写池</text>
+  <text x="738" y="390" fill="#047857" font-size="12.5" font-weight="700">• AI 工具查数：强制走独立 ro_engine 只读池</text>
+  <text x="738" y="414" fill="#334155" font-size="12">  1) SET SESSION TRANSACTION READ ONLY</text>
+  <text x="738" y="436" fill="#334155" font-size="12">  2) START TRANSACTION READ ONLY</text>
+  <text x="738" y="458" fill="#334155" font-size="12">  3) fetchmany(max_rows=50) 防大结果集拖垮内存</text>
+  <text x="738" y="478" fill="#059669" font-size="12" font-weight="700">  4) finally: conn.rollback() 彻底杜绝任何脏写</text>
+</svg>

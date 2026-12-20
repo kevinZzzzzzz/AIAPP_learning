@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 540" width="1060" height="540" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="m-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="540" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="48" rx="9" fill="#1E293B"/>
+  <text x="530" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    NexusFlow 三层分级上下文隔离架构（为什么多智能体系统绝不把 3 个专家的 Tool Calls 混在同一个 messages 里？）
+  </text>
+
+  <!-- 层 1: Supervisor 路由规划上下文 -->
+  <rect x="26" y="86" width="232" height="428" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="26" y="86" width="232" height="42" rx="12" fill="#2563EB"/>
+  <text x="142" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">第1层: Supervisor (L450)</text>
+
+  <rect x="38" y="144" width="208" height="72" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="48" y="166" fill="#1E40AF" font-size="13.5" font-weight="700">[0] system (路由器人设)</text>
+  <text x="48" y="188" fill="#334155" font-size="12">开启 json_mode=True</text>
+  <text x="48" y="206" fill="#64748B" font-size="11.5">不挂载任何重型 MCP 工具 Schema</text>
+
+  <rect x="38" y="228" width="208" height="96" rx="7" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="48" y="250" fill="#166534" font-size="13.5" font-weight="700">[1] user (含最近3轮记忆)</text>
+  <text x="48" y="272" fill="#334155" font-size="12">history[-3:] (Q/A 前200字摘要)</text>
+  <text x="48" y="294" fill="#334155" font-size="12">+ 当前高管复合诉求</text>
+
+  <rect x="38" y="340" width="208" height="84" rx="7" fill="#1E293B"/>
+  <text x="142" y="366" text-anchor="middle" fill="#38BDF8" font-size="13.5" font-weight="700">输出 assignments JSON</text>
+  <text x="142" y="390" text-anchor="middle" fill="#E2E8F0" font-size="12">精准派单给 1~3 位专职专家</text>
+  <text x="142" y="410" text-anchor="middle" fill="#4ADE80" font-size="11.5">单领域提问只唤醒1人，省66%成本</text>
+
+  <line x1="258" y1="295" x2="286" y2="295" stroke="#334155" stroke-width="2.4" marker-end="url(#m-ar)"/>
+
+  <!-- 层 2: 3 个并发子 Agent 独立私有 messages -->
+  <rect x="292" y="86" width="446" height="428" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="292" y="86" width="446" height="42" rx="12" fill="#7C3AED"/>
+  <text x="515" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">第2层: 3 个并发子 Agent 各自私有 messages[] (L522)</text>
+
+  <!-- 子卡 A -->
+  <rect x="308" y="144" width="414" height="108" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="320" y="168" fill="#1D4ED8" font-size="14" font-weight="700">📊 DataAnalyst 私有 messages (最多循环4步)：</text>
+  <text x="320" y="190" fill="#334155" font-size="12.5">[0] system + [1] user(子任务) -&gt; [2] assistant(inspect_erp_schema) -&gt; [3] tool(DDL)</text>
+  <text x="320" y="212" fill="#334155" font-size="12.5">-&gt; [4] assistant(query_erp_sql) -&gt; [5] tool(MySQL 行数据) -&gt; 返回精炼数字结论</text>
+  <text x="320" y="236" fill="#059669" font-size="12" font-weight="600">🔒 工具白名单隔离：只注入 mcp-erp-mysql 的 2 个工具，物理杜绝越权改库存！</text>
+
+  <!-- 子卡 B -->
+  <rect x="308" y="264" width="414" height="96" rx="8" fill="#F5F3FF" stroke="#A78BFA"/>
+  <text x="320" y="288" fill="#5B21B6" font-size="14" font-weight="700">📚 KnowledgeRAG 私有 messages：</text>
+  <text x="320" y="310" fill="#334155" font-size="12.5">[0] system + [1] user(子任务) -&gt; [2] assistant(search_sop) -&gt; [3] tool([DOC-01/02])</text>
+  <text x="320" y="334" fill="#6D28D9" font-size="12" font-weight="600">🔒 工具白名单隔离：只注入 mcp-knowledge-rag，专注提取合规红线与审批阈值</text>
+
+  <!-- 子卡 C -->
+  <rect x="308" y="372" width="414" height="114" rx="8" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="320" y="396" fill="#B45309" font-size="14" font-weight="700">⚙️ OpsExecutor 私有 messages (跨进程 stdio)：</text>
+  <text x="320" y="418" fill="#334155" font-size="12.5">[0]~[1] -&gt; [2] 查深圳台风延误天气 -&gt; [4] 调 propose_ops_action 提 PENDING 审批单</text>
+  <text x="320" y="442" fill="#DC2626" font-size="12" font-weight="600">✨ 关键收益：子 Agent 内部冗长的建表 DDL 与中间 JSON 在函数返回时直接垃圾回收，</text>
+  <text x="320" y="464" fill="#DC2626" font-size="12" font-weight="600">   绝不塞给最后的首席合成官，彻底解决多智能体 Context 爆炸难题！</text>
+
+  <line x1="738" y1="295" x2="766" y2="295" stroke="#334155" stroke-width="2.4" marker-end="url(#m-ar)"/>
+
+  <!-- 层 3: Chief Synthesizer + Session Memory -->
+  <rect x="772" y="86" width="262" height="428" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="772" y="86" width="262" height="42" rx="12" fill="#059669"/>
+  <text x="903" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">第3层: 首席汇总与记忆 (L652)</text>
+
+  <rect x="786" y="144" width="234" height="158" rx="8" fill="#ECFDF5" stroke="#34D399"/>
+  <text x="798" y="168" fill="#065F46" font-size="13.5" font-weight="700">synth_messages (仅2条极简消息):</text>
+  <text x="798" y="194" fill="#334155" font-size="12.5">[0] system: 首席运营决策官人设</text>
+  <text x="798" y="218" fill="#334155" font-size="12.5">[1] user: 用户原问题 +</text>
+  <text x="798" y="240" fill="#047857" font-size="12.5" font-weight="700">    3 位专家返回的精炼结论汇总</text>
+  <text x="798" y="264" fill="#047857" font-size="12">    (specialist_reports)</text>
+  <text x="798" y="286" fill="#2563EB" font-size="12" font-weight="600">👉 传给 stream_text() 流式吐 token</text>
+
+  <rect x="786" y="320" width="234" height="166" rx="8" fill="#1E293B"/>
+  <text x="903" y="346" text-anchor="middle" fill="#FBBF24" font-size="14" font-weight="700">会话短期记忆滑动窗口</text>
+  <text x="798" y="374" fill="#E2E8F0" font-size="12.5">self.sessions[session_id] (L672):</text>
+  <text x="798" y="398" fill="#CBD5E1" font-size="12">history.append({</text>
+  <text x="798" y="418" fill="#CBD5E1" font-size="12">  "q": question,</text>
+  <text x="798" y="438" fill="#CBD5E1" font-size="12">  "a": joined_answer[:200]</text>
+  <text x="798" y="458" fill="#CBD5E1" font-size="12">})  # 超过 6 轮自动淘汰最旧轮次</text>
+</svg>

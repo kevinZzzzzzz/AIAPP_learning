@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 590" width="1060" height="590" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ep-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="ep-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="ep-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="ep-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="590" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="50" rx="10" fill="#0F172A"/>
+  <text x="530" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    生产级工程数据四向分流与拼接流水线（为什么刷新网页点历史会话还能原样回显折线图与溯源卡片？）
+  </text>
+
+  <!-- 左侧源头：EnterpriseMCPHub -->
+  <rect x="28" y="175" width="290" height="265" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="2.2"/>
+  <text x="173" y="208" text-anchor="middle" fill="#38BDF8" font-size="16.5" font-weight="700">EnterpriseMCPHub.call_tool</text>
+  <text x="173" y="232" text-anchor="middle" fill="#94A3B8" font-size="12.5">(mcp_hub.py:L267 -&gt; orchestrator:L442)</text>
+
+  <rect x="44" y="252" width="258" height="48" rx="7" fill="#0F172A" stroke="#22D3EE"/>
+  <text x="56" y="273" fill="#E2E8F0" font-size="13" font-weight="700">1. query_erp_sql (ro_engine 只读)</text>
+  <text x="56" y="291" fill="#38BDF8" font-size="12">返回 {columns, rows, chart} 字典</text>
+
+  <rect x="44" y="310" width="258" height="48" rx="7" fill="#0F172A" stroke="#A78BFA"/>
+  <text x="56" y="331" fill="#E2E8F0" font-size="13" font-weight="700">2. search_enterprise_kb (父子RAG)</text>
+  <text x="56" y="349" fill="#C4B5FD" font-size="12">返回 {hits: [子切片 + parent_excerpt]}</text>
+
+  <rect x="44" y="368" width="258" height="54" rx="7" fill="#0F172A" stroke="#FBBF24"/>
+  <text x="56" y="389" fill="#E2E8F0" font-size="13" font-weight="700">3. propose_hitl_action (stdio进程)</text>
+  <text x="56" y="408" fill="#FDE68A" font-size="12">返回 {approval_uid, status: "PENDING"}</text>
+
+  <!-- 四条分流箭头 -->
+  <line x1="318" y1="225" x2="404" y2="145" stroke="#2563EB" stroke-width="2.5" marker-end="url(#ep-b)"/>
+  <line x1="318" y1="280" x2="404" y2="262" stroke="#059669" stroke-width="2.5" marker-end="url(#ep-g)"/>
+  <line x1="318" y1="335" x2="404" y2="388" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#ep-p)"/>
+  <line x1="318" y1="390" x2="404" y2="505" stroke="#D97706" stroke-width="2.5" marker-end="url(#ep-o)"/>
+
+  <!-- 分流 1：实时 SSE 推流 -->
+  <rect x="412" y="88" width="618" height="106" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <text x="430" y="116" fill="#1E40AF" font-size="15.5" font-weight="700">分流 ①：实时 SSE 帧编码直推浏览器 (orchestrator.py:L467/471/477 -&gt; chat.py:L36)</text>
+  <text x="430" y="142" fill="#334155" font-size="13">• queue.put({"event": "sql_result" | "rag_citations" | "hitl_proposal", "data": res})</text>
+  <text x="430" y="166" fill="#2563EB" font-size="13" font-weight="600">• chat.py _sse_frame() 拼成 "event: xxx\ndata: {...}\n\n" + Header X-Accel-Buffering: no 秒级上屏！</text>
+
+  <!-- 分流 2：Generative UI 快照落库 MySQL -->
+  <rect x="412" y="210" width="618" height="114" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="430" y="238" fill="#065F46" font-size="15.5" font-weight="700">分流 ②：Generative UI 状态收集器固化至 MySQL JSON 列 (L466/470/476 -&gt; L572-574)</text>
+  <text x="430" y="264" fill="#334155" font-size="13">• ui_collector["sql_result"] = res  |  ui_collector["hitl_proposal"] = res  |  citations_collector.extend(hits)</text>
+  <text x="430" y="288" fill="#047857" font-size="13" font-weight="700">• 流结束后一次性 INSERT 写入 ai_chat_messages 表的 ui_payload / citations / tool_calls JSON 字段！</text>
+  <text x="430" y="310" fill="#059669" font-size="12.5">👉 刷新浏览器点击左侧历史会话 (GET /sessions/{uid}/messages) 时，原折线图/柱状图与审批卡 100% 原样回显</text>
+
+  <!-- 分流 3：LLMOps 链路追踪与 MCP 审计落库 -->
+  <rect x="412" y="340" width="618" height="106" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="430" y="368" fill="#5B21B6" font-size="15.5" font-weight="700">分流 ③：LLMOps 全链路 Trace 计量与 MCP 审计表双落库 (mcp_hub:L303 &amp; trace:L39)</text>
+  <text x="430" y="394" fill="#334155" font-size="13">• mcp_hub._write_audit_log() 自动写入 ai_mcp_audit_logs (含 trace_id / transport / user_role / cost_ms)</text>
+  <text x="430" y="418" fill="#6D28D9" font-size="13" font-weight="600">• stream_synthesis 收到第 1 个字触发 tracer.mark_first_token() 记录真实 TTFT 首字延迟供 DBeaver 视图聚合</text>
+
+  <!-- 分流 4：大模型合成与 Redis 滑动记忆 -->
+  <rect x="412" y="462" width="618" height="104" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="430" y="490" fill="#B45309" font-size="15.5" font-weight="700">分流 ④：子 Agent 浓缩笔记拼接 -&gt; 上游 stream=True 真流式合成 -&gt; Redis 滑动记忆 (L550-585)</text>
+  <text x="430" y="516" fill="#334155" font-size="13">• json.dumps(res) 回填子 Agent messages -&gt; 浓缩为 notes 拼入 synth_msgs 发起真实 HTTP chunked 流式推理</text>
+  <text x="430" y="540" fill="#B45309" font-size="13" font-weight="600">• redis_coord.append_turn(sid, q, final_md[:240]) 写入 Redis List 并 LTRIM 仅保留最近 4 轮防 Token 膨胀</text>
+</svg>

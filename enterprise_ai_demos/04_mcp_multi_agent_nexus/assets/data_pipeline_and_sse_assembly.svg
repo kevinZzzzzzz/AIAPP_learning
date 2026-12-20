@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 590" width="1060" height="590" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="nx-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="nx-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="nx-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="590" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="50" rx="10" fill="#0F172A"/>
+  <text x="530" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    NexusFlow 三大 MCP 插件 (inproc + stdio JSON-RPC) 查询本地 MySQL 与多路数据拼接全景图
+  </text>
+
+  <!-- 三列头 -->
+  <rect x="28" y="84" width="315" height="38" rx="8" fill="#1E293B"/>
+  <text x="185" y="109" text-anchor="middle" fill="#38BDF8" font-size="15.5" font-weight="700">① MCP 插件通信与本地 MySQL 读写</text>
+
+  <rect x="380" y="84" width="310" height="38" rx="8" fill="#7C3AED"/>
+  <text x="535" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">② _run_specialist 特征识别与拼接</text>
+
+  <rect x="726" y="84" width="306" height="38" rx="8" fill="#2563EB"/>
+  <text x="879" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">③ Generative UI 帧与 HITL 写库闭环</text>
+
+  <!-- 行1: ERP MySQL -->
+  <rect x="28" y="136" width="315" height="128" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="44" y="162" fill="#1D4ED8" font-size="15" font-weight="700">mcp-erp-mysql (进程内 · app.py:L230)</text>
+  <text x="44" y="186" fill="#334155" font-size="12.5">• validate_readonly_sql 词法校验 (L171)</text>
+  <text x="44" y="208" fill="#059669" font-size="12.5" font-weight="700">• MySQL: START TRANSACTION READ ONLY</text>
+  <text x="44" y="230" fill="#334155" font-size="12.5">• normalize_row 转 Decimal/datetime 为 JSON</text>
+  <text x="44" y="250" fill="#64748B" font-size="12">查 regional_orders / warehouse_inventory</text>
+
+  <line x1="343" y1="200" x2="373" y2="200" stroke="#2563EB" stroke-width="2.4" marker-end="url(#nx-b)"/>
+
+  <rect x="380" y="136" width="310" height="128" rx="10" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="396" y="162" fill="#6D28D9" font-size="14.5" font-weight="700">识别 "chart" in payload (L567)</text>
+  <text x="396" y="186" fill="#334155" font-size="12.5">1. 拼装 {sql, columns, rows, chart}</text>
+  <text x="396" y="208" fill="#334155" font-size="12.5">2. queue.put(event="sql_result") (L568)</text>
+  <text x="396" y="230" fill="#334155" font-size="12.5">3. 前 6 行摘录拼入 collected_notes (L569)</text>
+  <text x="396" y="250" fill="#7C3AED" font-size="12" font-weight="600">4. json.dumps 回填子 Agent messages (L595)</text>
+
+  <line x1="690" y1="200" x2="719" y2="200" stroke="#2563EB" stroke-width="2.4" marker-end="url(#nx-b)"/>
+
+  <rect x="726" y="136" width="306" height="128" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="742" y="162" fill="#1E40AF" font-size="15" font-weight="700">SSE [tool_call] + [sql_result]</text>
+  <text x="742" y="188" fill="#334155" font-size="13">• 不等其他两个 Agent 跑完，</text>
+  <text x="742" y="212" fill="#2563EB" font-size="13" font-weight="700">  深圳仓安全库存缺口柱状图先一步</text>
+  <text x="742" y="234" fill="#2563EB" font-size="13" font-weight="700">  在前端大屏实时渲染出来！</text>
+
+  <!-- 行2: Knowledge RAG MySQL -->
+  <rect x="28" y="280" width="315" height="122" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="44" y="306" fill="#5B21B6" font-size="15" font-weight="700">mcp-knowledge-rag (进程内 · L270)</text>
+  <text x="44" y="330" fill="#334155" font-size="12.5">• 从 MySQL sop_documents 表加载制度 (L72)</text>
+  <text x="44" y="352" fill="#334155" font-size="12.5">• BM25 + Bi-gram 余弦 -> RRF 融合排序</text>
+  <text x="44" y="376" fill="#6D28D9" font-size="12.5" font-weight="600">• 命中 [DOC-01] 紧急调拨 &amp; [DOC-02] 赔付</text>
+
+  <line x1="343" y1="340" x2="373" y2="340" stroke="#2563EB" stroke-width="2.4" marker-end="url(#nx-b)"/>
+
+  <rect x="380" y="280" width="310" height="122" rx="10" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="396" y="306" fill="#6D28D9" font-size="14.5" font-weight="700">识别 "hits" in payload (L577)</text>
+  <text x="396" y="330" fill="#334155" font-size="12.5">1. queue.put(event="rag_citations")</text>
+  <text x="396" y="352" fill="#334155" font-size="12.5">2. 拼接 "[DOC-01]标题: 正文" 存入 notes</text>
+  <text x="396" y="376" fill="#7C3AED" font-size="12" font-weight="600">3. 供首席合成官在最终简报标注 [DOC-xx]</text>
+
+  <line x1="690" y1="340" x2="719" y2="340" stroke="#2563EB" stroke-width="2.4" marker-end="url(#nx-b)"/>
+
+  <rect x="726" y="280" width="306" height="122" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <text x="742" y="306" fill="#5B21B6" font-size="15" font-weight="700">SSE [event: rag_citations] (L578)</text>
+  <text x="742" y="332" fill="#334155" font-size="13">• 右侧面板实时列出命中的企业 SOP</text>
+  <text x="742" y="356" fill="#5B21B6" font-size="13" font-weight="600">• 支持在线往 MySQL 插入新制度热生效</text>
+
+  <!-- 行3: stdio MCP 子进程 + HITL 事务 -->
+  <rect x="28" y="418" width="315" height="148" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="44" y="444" fill="#B45309" font-size="15" font-weight="700">mcp-ops-stdio (独立子进程 JSON-RPC)</text>
+  <text x="44" y="468" fill="#334155" font-size="12.5">• stdin 发送: {"jsonrpc":"2.0","method":"tools/call"}</text>
+  <text x="44" y="490" fill="#334155" font-size="12.5">• ops_stdio_server.py 独立进程查天气延误</text>
+  <text x="44" y="514" fill="#B45309" font-size="12.5" font-weight="700">• 子进程直连 MySQL INSERT hitl_approvals</text>
+  <text x="44" y="538" fill="#64748B" font-size="12">  status = 'PENDING' (绝不越权直接改库存！)</text>
+
+  <line x1="343" y1="490" x2="373" y2="490" stroke="#D97706" stroke-width="2.4" marker-end="url(#nx-o)"/>
+
+  <rect x="380" y="418" width="310" height="148" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8"/>
+  <text x="396" y="444" fill="#B45309" font-size="14.5" font-weight="700">识别 status == "PENDING" (L582)</text>
+  <text x="396" y="468" fill="#334155" font-size="12.5">1. stdout 读回一行 JSON-RPC result 拆包</text>
+  <text x="396" y="490" fill="#334155" font-size="12.5">2. queue.put(event="hitl_proposal") (L583)</text>
+  <text x="396" y="514" fill="#334155" font-size="12.5">3. 提案单号 ACT-xxxx 拼入 specialist_reports</text>
+  <text x="396" y="538" fill="#059669" font-size="12" font-weight="700">4. 传入 stream_text() 流式吐首席简报 (L667)</text>
+
+  <line x1="690" y1="490" x2="719" y2="490" stroke="#059669" stroke-width="2.4" marker-end="url(#nx-g)"/>
+
+  <rect x="726" y="418" width="306" height="148" rx="10" fill="#1E293B"/>
+  <text x="742" y="444" fill="#FBBF24" font-size="15" font-weight="700">HITL 人工审批 -> MySQL 写事务</text>
+  <text x="742" y="470" fill="#E2E8F0" font-size="12.5">1. 前端弹出红色高危审批卡【批准 / 驳回】</text>
+  <text x="742" y="494" fill="#E2E8F0" font-size="12.5">2. 点批准触发 POST /api/hitl/decide (L790)</text>
+  <text x="742" y="518" fill="#4ADE80" font-size="12.5" font-weight="700">3. UPDATE warehouse_inventory +80 台</text>
+  <text x="742" y="542" fill="#38BDF8" font-size="12">👉 DBeaver 刷新即刻看到深圳仓库存 18-&gt;98！</text>
+</svg>

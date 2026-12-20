@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 580" width="1060" height="580" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="580" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="50" rx="10" fill="#0F172A"/>
+  <text x="530" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    OpsMind 数据查询与双通道拼接流水线（底层检索/SQLite -&gt; 一路拼 SSE 推前端 UI，一路拼 JSON 回喂 LLM）
+  </text>
+
+  <!-- 顶部三列标题 -->
+  <rect x="30" y="84" width="290" height="38" rx="8" fill="#1E293B"/>
+  <text x="175" y="109" text-anchor="middle" fill="#38BDF8" font-size="15.5" font-weight="700">① 底层数据源查询结果</text>
+
+  <rect x="370" y="84" width="320" height="38" rx="8" fill="#2563EB"/>
+  <text x="530" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">② 拼接 A：SSE 帧直推前端工作台</text>
+
+  <rect x="740" y="84" width="290" height="38" rx="8" fill="#7C3AED"/>
+  <text x="885" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">③ 拼接 B：序列化回填 messages[]</text>
+
+  <!-- 第一行：RAG 检索拼接 -->
+  <rect x="30" y="138" width="290" height="122" rx="10" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.8"/>
+  <text x="46" y="164" fill="#1D4ED8" font-size="15" font-weight="700">HybridRAGEngine.search() (L145)</text>
+  <text x="46" y="188" fill="#334155" font-size="13">• 命中 chunk_id: "SOP-01#P2", "SOP-03#P2"</text>
+  <text x="46" y="210" fill="#334155" font-size="13">• 携带 rrf_score / bm25_score / vec_score</text>
+  <text x="46" y="232" fill="#059669" font-size="12.5" font-weight="600">• 返回 List[Dict] 共 Top-4 制度段落</text>
+
+  <line x1="320" y1="198" x2="362" y2="198" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arr-b)"/>
+
+  <rect x="370" y="138" width="320" height="122" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="386" y="164" fill="#1E40AF" font-size="15" font-weight="700">SSE [event: rag_hits] (L454)</text>
+  <text x="386" y="188" fill="#334155" font-size="13">data: {"query": "...", "hits": hits}</text>
+  <text x="386" y="212" fill="#2563EB" font-size="13" font-weight="600">👉 右侧面板立刻渲染 4 张带融合分数的</text>
+  <text x="386" y="234" fill="#2563EB" font-size="13" font-weight="600">   SOP 原文卡片（供点击角标滚动高亮）</text>
+
+  <line x1="690" y1="198" x2="732" y2="198" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arr-p)"/>
+
+  <rect x="740" y="138" width="290" height="122" rx="10" fill="#FAF5FF" stroke="#A855F7" stroke-width="1.8"/>
+  <text x="756" y="164" fill="#6D28D9" font-size="14.5" font-weight="700">"\n\n".join(...) 拼成纯文本 (L455)</text>
+  <text x="756" y="188" fill="#334155" font-size="12.5">"[SOP-01#P2] 《退换货与15天价保》...</text>
+  <text x="756" y="210" fill="#334155" font-size="12.5"> [SOP-03#P2] 《VIP黑金权益》30天..."</text>
+  <text x="756" y="234" fill="#7C3AED" font-size="12.5" font-weight="700">追加 role="tool" (tool_call_id=c1)</text>
+
+  <!-- 第二行：SQLite 订单核验拼接 -->
+  <rect x="30" y="280" width="290" height="122" rx="10" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="46" y="306" fill="#047857" font-size="15" font-weight="700">query_order_db("ORD-20261110")</text>
+  <text x="46" y="330" fill="#334155" font-size="13">• SQLite sqlite3.Row -&gt; dict(row) (L259)</text>
+  <text x="46" y="352" fill="#334155" font-size="13">• vip_tier="VIP黑金", days=22</text>
+  <text x="46" y="374" fill="#059669" font-size="12.5" font-weight="600">• paid=4999.0, current=4599.0, qty=1</text>
+
+  <line x1="320" y1="340" x2="362" y2="340" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arr-b)"/>
+
+  <rect x="370" y="280" width="320" height="122" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="386" y="306" fill="#1E40AF" font-size="15" font-weight="700">SSE [event: tool_call] (L464)</text>
+  <text x="386" y="330" fill="#334155" font-size="13">data: {"tool": "get_order_detail", "result": res}</text>
+  <text x="386" y="354" fill="#2563EB" font-size="13" font-weight="600">👉 对话流插入「订单实测核验」胶囊轨迹</text>
+  <text x="386" y="376" fill="#64748B" font-size="12.5">   直观展示 4999 - 4599 = 400 元差价依据</text>
+
+  <line x1="690" y1="340" x2="732" y2="340" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arr-p)"/>
+
+  <rect x="740" y="280" width="290" height="122" rx="10" fill="#FAF5FF" stroke="#A855F7" stroke-width="1.8"/>
+  <text x="756" y="306" fill="#6D28D9" font-size="14.5" font-weight="700">json.dumps(res) 序列化 (L465)</text>
+  <text x="756" y="330" fill="#334155" font-size="12.5">'{"found": true, "order":</text>
+  <text x="756" y="352" fill="#334155" font-size="12.5">  {"vip_tier": "VIP黑金会员", ...}}'</text>
+  <text x="756" y="376" fill="#7C3AED" font-size="12.5" font-weight="700">追加 role="tool" (tool_call_id=c2)</text>
+
+  <!-- 第三行：写库建工单 + 流式角标回复 -->
+  <rect x="30" y="422" width="290" height="132" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="46" y="448" fill="#B45309" font-size="15" font-weight="700">create_ticket_db() 写库 (L264)</text>
+  <text x="46" y="472" fill="#334155" font-size="13">• INSERT INTO support_tickets</text>
+  <text x="46" y="494" fill="#334155" font-size="13">• conn.commit() 真实持久化落盘</text>
+  <text x="46" y="518" fill="#B45309" font-size="12.5" font-weight="700">• 生成工单号 TK-xxxx (P0 · 退400元)</text>
+
+  <line x1="320" y1="486" x2="362" y2="486" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-g)"/>
+
+  <rect x="370" y="422" width="320" height="132" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <text x="386" y="448" fill="#047857" font-size="15" font-weight="700">SSE [ticket_created] + [token] (L475/443)</text>
+  <text x="386" y="472" fill="#059669" font-size="13" font-weight="700">1. 右侧工单表秒级插入 P0 高优工单行</text>
+  <text x="386" y="496" fill="#334155" font-size="13">2. 最终文本按 16 字切片推 token 流</text>
+  <text x="386" y="520" fill="#1D4ED8" font-size="12.5" font-weight="600">3. 前端正则把 [SOP-01#P2] 渲染为蓝色角标</text>
+
+  <line x1="690" y1="486" x2="732" y2="486" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arr-p)"/>
+
+  <rect x="740" y="422" width="290" height="132" rx="10" fill="#1E293B"/>
+  <text x="756" y="448" fill="#38BDF8" font-size="14.5" font-weight="700">回填工单回执 -&gt; 触发终轮回复</text>
+  <text x="756" y="474" fill="#E2E8F0" font-size="12.5">• 工单号 TK-xxxx 写入 messages[6]</text>
+  <text x="756" y="498" fill="#E2E8F0" font-size="12.5">• Round 2 模型不再返回 tool_calls</text>
+  <text x="756" y="522" fill="#4ADE80" font-size="12.5" font-weight="700">• 结尾 done 附带 list_all_state() 全量同步</text>
+</svg>

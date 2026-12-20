@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 580" width="1060" height="580" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="c-arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="580" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="50" rx="10" fill="#0F172A"/>
+  <text x="530" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    CodeHelm 4 阶段数据加工与 SSE 事件组装流水线（沙箱输出 / 双专家会诊 / Unified Diff 补丁拼接）
+  </text>
+
+  <!-- 顶部三列 -->
+  <rect x="30" y="84" width="300" height="38" rx="8" fill="#1E293B"/>
+  <text x="180" y="109" text-anchor="middle" fill="#38BDF8" font-size="15.5" font-weight="700">① 阶段输入与底层执行</text>
+
+  <rect x="374" y="84" width="312" height="38" rx="8" fill="#7C3AED"/>
+  <text x="530" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">② Python 内存数据清洗与拼接</text>
+
+  <rect x="730" y="84" width="300" height="38" rx="8" fill="#2563EB"/>
+  <text x="880" y="109" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">③ SSE 帧直推前端控制台 UI</text>
+
+  <!-- Stage 1 -->
+  <rect x="30" y="138" width="300" height="122" rx="10" fill="#FEF2F2" stroke="#F87171" stroke-width="1.8"/>
+  <text x="46" y="164" fill="#B91C1C" font-size="15" font-weight="700">Stage 1: 红队漏洞复现 (L352-354)</text>
+  <text x="46" y="188" fill="#334155" font-size="13">• buggy_code 写入 target_module.py</text>
+  <text x="46" y="210" fill="#334155" font-size="13">• test_code 写入 test_suite.py</text>
+  <text x="46" y="232" fill="#991B1B" font-size="12.5" font-weight="600">• subprocess 跑 python -m unittest -v</text>
+
+  <line x1="330" y1="198" x2="366" y2="198" stroke="#2563EB" stroke-width="2.4" marker-end="url(#c-arr)"/>
+
+  <rect x="374" y="138" width="312" height="122" rx="10" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.8"/>
+  <text x="390" y="164" fill="#6D28D9" font-size="14.5" font-weight="700">拼接 stdout + stderr 堆栈 (L221)</text>
+  <text x="390" y="188" fill="#334155" font-size="12.5">output = (proc.stdout + "\n" + proc.stderr)</text>
+  <text x="390" y="210" fill="#334155" font-size="12.5">passed = (proc.returncode == 0) -&gt; False</text>
+  <text x="390" y="234" fill="#DC2626" font-size="12.5" font-weight="700">保留输出作为 last_test_output 喂给 Stage 3</text>
+
+  <line x1="686" y1="198" x2="722" y2="198" stroke="#2563EB" stroke-width="2.4" marker-end="url(#c-arr)"/>
+
+  <rect x="730" y="138" width="300" height="122" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="746" y="164" fill="#1E40AF" font-size="15" font-weight="700">SSE [stage] + [test_report]</text>
+  <text x="746" y="188" fill="#334155" font-size="13">• 点亮顶部进度条第 1 步</text>
+  <text x="746" y="212" fill="#DC2626" font-size="13" font-weight="600">• 红色终端框实时打印 SQL 注入</text>
+  <text x="746" y="234" fill="#DC2626" font-size="13" font-weight="600">  与负数刷钱击穿的 AssertionError</text>
+
+  <!-- Stage 2 -->
+  <rect x="30" y="278" width="300" height="122" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <text x="46" y="304" fill="#5B21B6" font-size="15" font-weight="700">Stage 2: 双专家并发会诊 (L358)</text>
+  <text x="46" y="328" fill="#334155" font-size="13">• sec_task: SECURITY_PROMPT</text>
+  <text x="46" y="350" fill="#334155" font-size="13">• perf_task: PERF_PROMPT</text>
+  <text x="46" y="372" fill="#6D28D9" font-size="12.5" font-weight="700">• await asyncio.gather(sec, perf) 并行飞</text>
+
+  <line x1="330" y1="338" x2="366" y2="338" stroke="#2563EB" stroke-width="2.4" marker-end="url(#c-arr)"/>
+
+  <rect x="374" y="278" width="312" height="122" rx="10" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.8"/>
+  <text x="390" y="304" fill="#6D28D9" font-size="14.5" font-weight="700">汇聚双路诊断结果字典 (L373-380)</text>
+  <text x="390" y="328" fill="#334155" font-size="12.5">{"security_report": sec_resp.content,</text>
+  <text x="390" y="350" fill="#334155" font-size="12.5"> "perf_report": perf_resp.content}</text>
+  <text x="390" y="374" fill="#059669" font-size="12.5" font-weight="700">耗时从 4s+4s=8s 压缩到 ~4s！</text>
+
+  <line x1="686" y1="338" x2="722" y2="338" stroke="#2563EB" stroke-width="2.4" marker-end="url(#c-arr)"/>
+
+  <rect x="730" y="278" width="300" height="122" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="746" y="304" fill="#1E40AF" font-size="15" font-weight="700">SSE [event: audit_done] (L373)</text>
+  <text x="746" y="328" fill="#334155" font-size="13">• 点亮顶部进度条第 2 步</text>
+  <text x="746" y="352" fill="#2563EB" font-size="13" font-weight="600">• 左右双栏同步渲染「安全审计官」</text>
+  <text x="746" y="374" fill="#2563EB" font-size="13" font-weight="600">  与「架构可靠性专家」诊断清单</text>
+
+  <!-- Stage 3 & 4 -->
+  <rect x="30" y="418" width="300" height="138" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+  <text x="46" y="444" fill="#047857" font-size="15" font-weight="700">Stage 3/4: 修复 + 沙箱回归 (L386)</text>
+  <text x="46" y="468" fill="#334155" font-size="13">• 拼 5合1 fixer_input 调 Lead Fixer</text>
+  <text x="46" y="490" fill="#334155" font-size="13">• extract_python_code 抠纯净源码</text>
+  <text x="46" y="512" fill="#059669" font-size="12.5" font-weight="700">• 再次进隔离沙箱跑 unittest 验真</text>
+  <text x="46" y="534" fill="#64748B" font-size="12">(未通过则最多自动循环 3 轮重写)</text>
+
+  <line x1="330" y1="486" x2="366" y2="486" stroke="#059669" stroke-width="2.4" marker-end="url(#c-arr-g)"/>
+
+  <rect x="374" y="418" width="312" height="138" rx="10" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <text x="390" y="444" fill="#047857" font-size="14.5" font-weight="700">生成 Unified Git Diff 补丁 (L408)</text>
+  <text x="390" y="468" fill="#334155" font-size="12.5">difflib.unified_diff(buggy, candidate,</text>
+  <text x="390" y="490" fill="#334155" font-size="12.5">  fromfile="a/service.py", tofile="b/...")</text>
+  <text x="390" y="514" fill="#059669" font-size="12.5" font-weight="700">拼装 {attempt, code, diff, passed, output}</text>
+  <text x="390" y="536" fill="#047857" font-size="12">若 passed=True 紧接着拼装终态 done 帧</text>
+
+  <line x1="686" y1="486" x2="722" y2="486" stroke="#059669" stroke-width="2.4" marker-end="url(#c-arr-g)"/>
+
+  <rect x="730" y="418" width="300" height="138" rx="10" fill="#1E293B"/>
+  <text x="746" y="444" fill="#4ADE80" font-size="15" font-weight="700">SSE [fix_attempt] + [done]</text>
+  <text x="746" y="470" fill="#E2E8F0" font-size="13">• 渲染红绿增删行 Git Diff 视图</text>
+  <text x="746" y="494" fill="#E2E8F0" font-size="13">• 展示 unittest "OK" 绿灯回执</text>
+  <text x="746" y="520" fill="#38BDF8" font-size="13" font-weight="700">• 点亮第 4 阶段并解锁「一键采纳补丁」</text>
+</svg>

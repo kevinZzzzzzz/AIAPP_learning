@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 520" width="1060" height="520" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="520" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1012" height="48" rx="9" fill="#1E293B"/>
+  <text x="530" y="49" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">
+    CodeHelm 多智能体独立上下文隔离机制（无共享 messages 污染）与自愈状态变量滚动更新图解
+  </text>
+
+  <!-- 左区：两个并发专家各自独立 2 条 messages -->
+  <rect x="28" y="86" width="310" height="408" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="28" y="86" width="310" height="42" rx="12" fill="#7C3AED"/>
+  <text x="183" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">1. 双专家独立上下文 (L358-371)</text>
+
+  <rect x="42" y="144" width="282" height="142" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="54" y="168" fill="#B91C1C" font-size="14.5" font-weight="700">🛡️ Security Agent 独立 messages：</text>
+  <text x="54" y="192" fill="#334155" font-size="13">[0] system: SECURITY_PROMPT</text>
+  <text x="54" y="214" fill="#334155" font-size="13">[1] user: "请进行安全审计:\n" + buggy_code</text>
+  <text x="54" y="242" fill="#991B1B" font-size="12.5" font-weight="600">👉 只盯 SQL 注入与负数金额盗刷，</text>
+  <text x="54" y="262" fill="#991B1B" font-size="12.5" font-weight="600">   不被性能问题分散注意力！</text>
+
+  <rect x="42" y="302" width="282" height="142" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="54" y="326" fill="#1D4ED8" font-size="14.5" font-weight="700">⚡ Perf Agent 独立 messages：</text>
+  <text x="54" y="350" fill="#334155" font-size="13">[0] system: PERF_PROMPT</text>
+  <text x="54" y="372" fill="#334155" font-size="13">[1] user: "请进行可靠性审查:\n" + buggy_code</text>
+  <text x="54" y="400" fill="#1E40AF" font-size="12.5" font-weight="600">👉 只盯库存超卖、空列表除零与</text>
+  <text x="54" y="420" fill="#1E40AF" font-size="12.5" font-weight="600">   Python 可变默认参数污染！</text>
+
+  <line x1="338" y1="290" x2="368" y2="290" stroke="#334155" stroke-width="2.5" marker-end="url(#ar-n)"/>
+
+  <!-- 中区：Lead Fixer Attempt 1 -->
+  <rect x="374" y="86" width="322" height="408" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="374" y="86" width="322" height="42" rx="12" fill="#2563EB"/>
+  <text x="535" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">2. Fixer 第 1 轮上下文拼装 (L391)</text>
+
+  <rect x="388" y="144" width="294" height="58" rx="7" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="400" y="166" fill="#1E40AF" font-size="13.5" font-weight="700">[0] role: "system" (FIXER_PROMPT)</text>
+  <text x="400" y="188" fill="#475569" font-size="12.5">保持原函数签名，只输出完整修复后 Python 代码</text>
+
+  <rect x="388" y="214" width="294" height="202" rx="7" fill="#F0FDF4" stroke="#86EFAC"/>
+  <text x="400" y="238" fill="#166534" font-size="13.5" font-weight="700">[1] role: "user" (fixer_input 5合1拼接)：</text>
+  <text x="400" y="264" fill="#334155" font-size="12.5">1. current_code = 原始 buggy_code</text>
+  <text x="400" y="288" fill="#334155" font-size="12.5">2. sec_resp.content (安全专家报告)</text>
+  <text x="400" y="312" fill="#334155" font-size="12.5">3. perf_resp.content (架构专家报告)</text>
+  <text x="400" y="336" fill="#334155" font-size="12.5">4. test_code (红队单测断言源码)</text>
+  <text x="400" y="360" fill="#B91C1C" font-size="12.5" font-weight="700">5. last_test_output = initial_test["output"]</text>
+  <text x="400" y="388" fill="#047857" font-size="12" font-weight="600">(每轮全新构造 2 条消息，不堆叠旧废话节省 Token)</text>
+
+  <line x1="696" y1="290" x2="726" y2="290" stroke="#334155" stroke-width="2.5" marker-end="url(#ar-n)"/>
+
+  <!-- 右区：沙箱判定与状态滚动演进 -->
+  <rect x="732" y="86" width="300" height="408" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="732" y="86" width="300" height="42" rx="12" fill="#059669"/>
+  <text x="882" y="113" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">3. 沙箱验真与状态演进 (L429-442)</text>
+
+  <rect x="746" y="144" width="272" height="122" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <text x="758" y="170" fill="#047857" font-size="14.5" font-weight="700">✅ 分支 A：verify_res["passed"] 为真</text>
+  <text x="758" y="196" fill="#334155" font-size="13">• 所有红队 unittest 返回 OK (code=0)</text>
+  <text x="758" y="220" fill="#059669" font-size="13" font-weight="700">• 立即 yield done(success=True)</text>
+  <text x="758" y="244" fill="#334155" font-size="12.5">• 第 1 轮即通关时直接 return 省掉后 2 轮！</text>
+
+  <rect x="746" y="284" width="272" height="190" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/>
+  <text x="758" y="310" fill="#DC2626" font-size="14.5" font-weight="700">🔄 分支 B：仍有单测失败 (自愈滚动)</text>
+  <text x="758" y="336" fill="#7F1D1D" font-size="12.5">滚动覆盖两个状态变量 (L440-L441)：</text>
+  <text x="758" y="362" fill="#0F172A" font-size="12.5" font-weight="700">current_code = candidate_code</text>
+  <text x="758" y="386" fill="#0F172A" font-size="12.5" font-weight="700">last_test_output = verify_res["output"]</text>
+  <text x="758" y="416" fill="#B91C1C" font-size="12.5" font-weight="600">👉 跳回左侧进入 attempt = 2 / 3，</text>
+  <text x="758" y="438" fill="#B91C1C" font-size="12.5" font-weight="600">   对照最新失败行号继续打补丁！</text>
+</svg>
