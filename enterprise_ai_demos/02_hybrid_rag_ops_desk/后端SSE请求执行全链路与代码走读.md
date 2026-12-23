@@ -30,7 +30,7 @@
 <summary>📌 点击展开 Mermaid 源码版时序图（已配置 22px 大字号）</summary>
 
 ```mermaid
-%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '22px'}, 'sequence': {'actorFontSize': 22, 'messageFontSize': 21, 'noteFontSize': 20, 'width': 160, 'messageMargin': 46}}}%%
+%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '22px', background: '#fff'}, 'sequence': {'actorFontSize': 22, 'messageFontSize': 21, 'noteFontSize': 20, 'width': 160, 'messageMargin': 46}}}%%
 sequenceDiagram
     autonumber
     participant FE as React工作台(:8882)
@@ -75,7 +75,7 @@ sequenceDiagram
 <summary>📌 点击展开 Mermaid 源码版控制流图（20px 大字号）</summary>
 
 ```mermaid
-%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '20px'}}}%%
+%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '20px', background: '#fff'}}}%%
 flowchart TD
     START(["进入 handle_chat_stream(user_message) · L431"])
     INIT["初始化 messages = [OPS_SYSTEM_PROMPT, user_message] · L432-L435"]
@@ -213,3 +213,72 @@ flowchart TD
    - **防资损效果**：Round 1 大模型判定 `58 > 15` 不符合价保条件，**绝不调用 `create_support_ticket`**（`support_tickets` 表零写入），直接进入 `if not resp.tool_calls:`（`L439`）礼貌拒绝并附上 `[SOP-01#P2]` 原文依据。
 2. **在线热注入新规分支（前端点击「注入新 SOP 文档」`POST /api/add_doc` · `L522-L529` -> `L108-L143`）**
    - **代码走向**：调用 `ws.rag.add_document(doc_id, title, content)`，新文档当场按双换行切块追加进 `self.chunks`，并立即执行 `self._rebuild_index()` 在毫秒级重算全局 BM25 `df` 与 TF-IDF 向量矩阵。**无需重启 Python 服务**，下一秒提问新规内容就能立刻被 RRF 检索命中并标出 `[SOP-05#P1]` 角标！
+
+
+---
+
+## 六、核心算法专项深挖：`HybridRAGEngine.search` 混合检索逐行拆解（`backend/app.py` `L145-L205`）
+
+当第 1 轮循环在 `L453` 调用 `self.rag.search(q, top_k=4)` 时，`HybridRAGEngine.search`（`L145-L205`）在纯 Python 内存中执行了完整的 **“双路召回（BM25 + TF-IDF 余弦）+ RRF 倒数排名融合重排”** 四步流水线：
+
+```mermaid
+%%{init: {'theme': 'default', 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart LR
+    Q["0. 前置校验与分词 (L146-L152)"] --> B["1. BM25 稀疏词项打分 (L153-L168)"]
+    Q --> V["2. L2 归一化 TF-IDF 余弦点积 (L169-L185)"]
+    B --> R["3. RRF 倒数排名融合与平局破除 (L186-L196)"]
+    V --> R
+    R --> O["4. 浅拷贝封装 Top-K 结果输出 (L198-L205)"]
+```
+
+### 1. 前置空值守卫与混合分词（`L146-L152`）
+```python
+if not self.chunks:
+    return []
+q_tokens = tokenize_mixed(query)
+if not q_tokens:
+    return []
+n_docs = len(self.chunks)
+```
+* **边界防御**：若知识库为空，或用户输入仅包含标点符号导致分词结果 `q_tokens` 为空，立即返回 `[]`，避免后续除零或无效遍历。
+* **多粒度词元提取**：`tokenize_mixed(query)`（`L85-L95`）同时提取 **英文/数字词元 + 中文单字 + 中文双字词（Bi-gram）**，既能锁住 `15`、`30`、`P0` 等精确制度阈值，又能捕捉 `"价保"`、`"黑金"`、`"差价"` 等双字语义组合。
+
+### 2. 第一路召回：BM25 稀疏关键词相关性打分（`L153-L168`）
+遍历每个知识切片词元列表 `self.doc_tokens`，按经典 Okapi BM25 公式累加命中词得分：
+
+$$\text{Score}_{\text{BM25}} = \sum_{qt \in q\_tokens} \ln\left(1 + \frac{N - df(qt) + 0.5}{df(qt) + 0.5}\right) \cdot \frac{f \cdot (k_1 + 1)}{f + k_1 \cdot \left(1 - b + b \cdot \frac{dl}{\text{avg\_dl}}\right)}$$
+
+* **`idf` 逆文档频率（`L164`）**：越稀有的业务专有名词（如 `"黑金"`、`"价保"`），出现过的切片数 `df_t` 越小，`idf` 权重越高；而 `"的"`、`"可"` 等高频虚词权重趋近于低值。
+* **`k1 = 1.5` 词频饱和度（`L154, L166`）**：抑制同一关键词在单段重复出现带来的线性刷分——出现 10 次并不会比出现 2 次高 5 倍。
+* **`b = 0.75` 文档长度归一化（`L154, L166`）**：通过 `dl / self.avg_dl` 对超长段落施加惩罚，防止长段落仅因字数多、碰巧撞上零散词就压过短小精悍的核心条款。
+
+### 3. 第二路召回：L2 归一化 TF-IDF 向量余弦相似度（`L169-L185`）
+1. **构造单位长度查询向量 `q_vec`（`L170-L179`）**：
+   采用与索引构建 `_rebuild_index`（`L138-L143`）严格一致的对数词频加权 `(1 + math.log(cnt)) * idf`，最后除以模长 `q_norm = math.sqrt(q_norm_sq) or 1.0`，将 `q_vec` 归一化为模长等于 `1` 的单位向量。
+2. **稀疏字典点积加速（`L181-L185`）**：
+   ```python
+   for i, d_vec in enumerate(self.tfidf_vecs):
+       cos = sum(w * d_vec.get(term, 0.0) for term, w in q_vec.items())
+       vec_scores.append((i, cos))
+   ```
+   由于文档向量 `d_vec` 与查询向量 `q_vec` 的模长均已归一化为 `1`，余弦公式 $\frac{A \cdot B}{\|A\|\|B\|}$ 分母恒为 `1`，直接退化为**仅遍历 `q_vec` 中十几个非零查询词的稀疏点积**，无需遍历全库词表，达到微秒级计算速度。
+
+### 4. RRF（Reciprocal Rank Fusion）倒数排名融合与输出封装（`L186-L205`）
+1. **为什么用 RRF 而不是直接把两路分数相加？（`L187-L195`）**
+   * BM25 分数无固定上限（通常 `0 ~ 20+`），而余弦相似度严格落在 `[0, 1]`，直接相加会导致余弦信号被 BM25 彻底淹没。
+   * 代码先将两路各自降序排列映射为名次字典 `bm25_rank[idx]` 与 `vec_rank[idx]`（从 `0` 开始计名次），再按平滑常数 `60` 计算倒数排名和：
+     ```python
+     rrf = 1.0 / (60 + bm25_rank[idx]) + 1.0 / (60 + vec_rank[idx])
+     ```
+     免去分数量纲归一化烦恼，优先把**“两路排名都靠前”的双路共识切片**（如 `SOP-01#P2` 与 `SOP-03#P2`）推向榜首。
+2. **平局破除（Tie-breaking）二次排序技巧（`L196`）**：
+   ```python
+   fused.sort(key=lambda x: (x[1], x[2] + x[3]), reverse=True)
+   ```
+   当两个切片的 RRF 分数并列相同时（例如切片 A 排名为 `(0, 2)`，切片 B 排名为 `(2, 0)`，两者 `rrf` 分值完全相等），自动启用元组第二关键字 `x[2] + x[3]`（即 `bm25_score + cosine_score` 原始得分之和）决出先后，保证排序结果稳定且确定。
+3. **浅拷贝防索引污染（`L198-L205`）**：
+   截取 `fused[:top_k]` 后，使用 `item = dict(self.chunks[idx])` 创建新字典副本再挂载 `rrf_score`、`bm25_score`、`cosine_score`，避免原地修改 `self.chunks` 污染内存常驻索引。
+
+### 5. 代码走读延伸细节（面试加分视角）
+* **查询词重复权重（`L160`）**：`for qt in q_tokens:` 未做 `set(q_tokens)` 去重，若客户提问中多次重复强调某一核心诉求词，其 BM25 权重会按出现次数自然放大。
+* **零命中噪音过滤演进**：当前 `L193` 会对全量 `n_docs` 计算名次，若输入一段与售后完全无关的闲聊（两路得分均为 `0`），仍会按默认名次返回前 `top_k` 条（分数显示为 `0.0`）；在更高阶生产实现（见 `enterprise-ai-project/backend/app/services/rag_service.py` `L141`）中，增加 `if bm25_map[idx] + vec_map[idx] <= 0: continue` 即可彻底截断零信号切片。
