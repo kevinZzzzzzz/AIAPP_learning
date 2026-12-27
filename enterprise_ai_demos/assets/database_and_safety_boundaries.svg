@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="540" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="50" rx="10" fill="#0F172A"/>
+  <text x="550" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20.5" font-weight="700">
+    企业最怕 AI 闯祸：这 5 个项目是怎么管住 AI 不删库、不乱赔钱、不死机、不泄密的？
+  </text>
+
+  <!-- 行 1：左 01，右 02 -->
+  <rect x="28" y="88" width="510" height="196" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+  <rect x="28" y="88" width="510" height="40" rx="12" fill="#2563EB"/>
+  <text x="283" y="114" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">🔒 防线 1 (01项目)：给账本上「双重只读锁」，绝不删改一分钱</text>
+  <text x="46" y="152" fill="#334155" font-size="13.5">• <tspan font-weight="700" fill="#1E40AF">门卫搜身（正则拦截）</tspan>：只要 SQL 里敢带 DELETE / UPDATE / DROP 或分号，当场拦下。</text>
+  <text x="46" y="180" fill="#334155" font-size="13.5">• <tspan font-weight="700" fill="#059669">焊死大门（物理只读连接）</tspan>：直接用 mode=ro 只读方式打开数据库文件，就算门卫</text>
+  <text x="46" y="204" fill="#334155" font-size="13.5">  打瞌睡漏放了写语句，数据库底层也会直接拒绝写入！</text>
+  <text x="46" y="236" fill="#64748B" font-size="12.5">👉 大白话：就像把账本锁在防弹玻璃柜里，财务专员只能隔着玻璃抄数字画图。</text>
+
+  <rect x="562" y="88" width="510" height="196" rx="12" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.8"/>
+  <rect x="562" y="88" width="510" height="40" rx="12" fill="#7C3AED"/>
+  <text x="817" y="114" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">🛡️ 防线 2 (02项目)：「先查证后办事 + 原文贴标签」，防客服乱赔钱</text>
+  <text x="580" y="152" fill="#334155" font-size="13.5">• <tspan font-weight="700" fill="#5B21B6">交叉对账</tspan>：光听客户自称 VIP 没用，必须去订单表实查等级与下单天数。</text>
+  <text x="580" y="180" fill="#334155" font-size="13.5">• <tspan font-weight="700" fill="#DC2626">不合规零写库</tspan>：买了 58 天的普通会员超了 15 天红线，严禁触碰建工单按钮。</text>
+  <text x="580" y="208" fill="#334155" font-size="13.5">• <tspan font-weight="700" fill="#2563EB">句句有据可查</tspan>：回答必须带 [SOP-01#P2] 蓝标，点击直达右侧红头文件原文。</text>
+  <text x="580" y="236" fill="#64748B" font-size="12.5">👉 大白话：杜绝 AI 当“老好人”顺着客户瞎答应退款，帮公司守住钱袋子。</text>
+
+  <!-- 行 2：左 03，中 04，右 05 -->
+  <rect x="28" y="304" width="332" height="212" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="28" y="304" width="332" height="40" rx="12" fill="#059669"/>
+  <text x="194" y="330" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">🧪 防线 3 (03)：一次性小黑屋 + 8秒断电</text>
+  <text x="44" y="366" fill="#334155" font-size="13">• AI 写的代码万一有毒或死循环咋办？</text>
+  <text x="44" y="392" fill="#334155" font-size="13">• 每次都在 /tmp 新建随机空文件夹跑，</text>
+  <text x="44" y="414" fill="#334155" font-size="13">  跑完瞬间彻底销毁，不脏主工程。</text>
+  <text x="44" y="440" fill="#DC2626" font-size="13" font-weight="700">• 设 8 秒倒计时：超时直接强杀子进程</text>
+  <text x="44" y="464" fill="#059669" font-size="13" font-weight="700">• 唯一放行标准：单元测试 100% 全绿</text>
+
+  <rect x="384" y="304" width="332" height="212" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="384" y="304" width="332" height="40" rx="12" fill="#D97706"/>
+  <text x="550" y="330" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">✍️ 防线 4 (04)：高危动作必须老板签字</text>
+  <text x="400" y="366" fill="#334155" font-size="13">• 跨仓库调拨 80 台货属于重大资产变动。</text>
+  <text x="400" y="392" fill="#B45309" font-size="13" font-weight="700">• 剥夺 AI 直接改库存的权力！</text>
+  <text x="400" y="416" fill="#334155" font-size="13">• AI 只能往 MySQL 递一张「待审批条」</text>
+  <text x="400" y="440" fill="#059669" font-size="13" font-weight="700">• 人类管理员在网页点【批准执行】后，</text>
+  <text x="400" y="464" fill="#059669" font-size="13" font-weight="700">  代码才真正去给深圳仓库存 +80 台！</text>
+  <text x="400" y="492" fill="#64748B" font-size="12">(行业标准术语叫 HITL：人在回路审批)</text>
+
+  <rect x="740" y="304" width="332" height="212" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="740" y="304" width="332" height="40" rx="12" fill="#0284C7"/>
+  <text x="906" y="330" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">🏢 防线 5 (05工程)：部门保密 + 防偷窥</text>
+  <text x="756" y="366" fill="#E2E8F0" font-size="13">• <tspan fill="#38BDF8" font-weight="700">翻书前先查工牌</tspan>：普通运营来问高管</text>
+  <text x="756" y="388" fill="#E2E8F0" font-size="13">  薪酬，财务机密文档在搜之前就被剔除！</text>
+  <text x="756" y="414" fill="#E2E8F0" font-size="13">• <tspan fill="#FBBF24" font-weight="700">禁查隐私表</tspan>：骗 AI 写 SELECT 偷看别</text>
+  <text x="756" y="436" fill="#E2E8F0" font-size="13">  人聊天记录表？表级黑名单当场拦截！</text>
+  <text x="756" y="462" fill="#4ADE80" font-size="13" font-weight="700">• 全程留监控录像：每次调工具记入审计表</text>
+</svg>

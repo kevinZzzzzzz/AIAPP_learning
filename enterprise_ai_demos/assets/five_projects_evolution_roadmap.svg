@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ev-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="580" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="52" rx="10" fill="#0F172A"/>
+  <text x="550" y="51" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">
+    一家公司招 AI 员工的 5 次进化：从「单人查账实习生」一路升级到「全公司正式商用 AI 平台」
+  </text>
+
+  <!-- 卡片 1: 01 -->
+  <rect x="22" y="92" width="194" height="390" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="22" y="92" width="194" height="56" rx="12" fill="#2563EB"/>
+  <text x="119" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">01 · DataPulse</text>
+  <text x="119" y="139" text-anchor="middle" fill="#DBEAFE" font-size="13">📊 财务查数专员</text>
+
+  <text x="34" y="174" fill="#1E40AF" font-size="13.5" font-weight="700">干什么活？</text>
+  <text x="34" y="196" fill="#334155" font-size="12.5">老板问“下半年每月赚多少”，</text>
+  <text x="34" y="216" fill="#334155" font-size="12.5">它自己看表名、写 SQL 捞数、</text>
+  <text x="34" y="236" fill="#334155" font-size="12.5">画折线图 + 写业绩总结。</text>
+
+  <rect x="32" y="256" width="174" height="106" rx="8" fill="#EFF6FF"/>
+  <text x="42" y="278" fill="#1D4ED8" font-size="12.5" font-weight="700">核心本领：</text>
+  <text x="42" y="299" fill="#334155" font-size="12">• 听人话转 SQL + 联动天气</text>
+  <text x="42" y="319" fill="#334155" font-size="12">• 只准看账、绝不准改账</text>
+  <text x="42" y="339" fill="#059669" font-size="12" font-weight="600">• 列名写错自己看报错重写</text>
+
+  <rect x="32" y="378" width="174" height="88" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="42" y="399" fill="#DC2626" font-size="12.5" font-weight="700">还缺啥短板？</text>
+  <text x="42" y="420" fill="#7F1D1D" font-size="12">只会查表格数字，看不懂</text>
+  <text x="42" y="439" fill="#7F1D1D" font-size="12">Word规章制度，也不能帮</text>
+  <text x="42" y="457" fill="#7F1D1D" font-size="12">客户办退款业务。</text>
+
+  <line x1="216" y1="285" x2="236" y2="285" stroke="#2563EB" stroke-width="2.5" marker-end="url(#ev-arr)"/>
+
+  <!-- 卡片 2: 02 -->
+  <rect x="240" y="92" width="194" height="390" rx="12" fill="#FFFFFF" stroke="#A78BFA" stroke-width="2"/>
+  <rect x="240" y="92" width="194" height="56" rx="12" fill="#7C3AED"/>
+  <text x="337" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">02 · OpsMind</text>
+  <text x="337" y="139" text-anchor="middle" fill="#EDE9FE" font-size="13">🎧 金牌售后客服</text>
+
+  <text x="252" y="174" fill="#5B21B6" font-size="13.5" font-weight="700">干什么活？</text>
+  <text x="252" y="196" fill="#334155" font-size="12.5">左手翻公司退换货手册，</text>
+  <text x="252" y="216" fill="#334155" font-size="12.5">右手查客户订单等级天数，</text>
+  <text x="252" y="236" fill="#334155" font-size="12.5">合规当场帮建 400 元退款单。</text>
+
+  <rect x="250" y="256" width="174" height="106" rx="8" fill="#F5F3FF"/>
+  <text x="260" y="278" fill="#6D28D9" font-size="12.5" font-weight="700">核心本领：</text>
+  <text x="260" y="299" fill="#334155" font-size="12">• 关键词+语义双路翻文档</text>
+  <text x="260" y="319" fill="#334155" font-size="12">• 点蓝色角标直跳右侧原文</text>
+  <text x="260" y="339" fill="#059669" font-size="12" font-weight="600">• 超期客户零写库防薅羊毛</text>
+
+  <rect x="250" y="378" width="174" height="88" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="260" y="399" fill="#DC2626" font-size="12.5" font-weight="700">还缺啥短板？</text>
+  <text x="260" y="420" fill="#7F1D1D" font-size="12">还是 1 个 AI 既当爹又当妈，</text>
+  <text x="260" y="439" fill="#7F1D1D" font-size="12">遇到审代码修Bug这种复杂</text>
+  <text x="260" y="457" fill="#7F1D1D" font-size="12">严肃活容易顾此失彼。</text>
+
+  <line x1="434" y1="285" x2="454" y2="285" stroke="#2563EB" stroke-width="2.5" marker-end="url(#ev-arr)"/>
+
+  <!-- 卡片 3: 03 -->
+  <rect x="458" y="92" width="194" height="390" rx="12" fill="#FFFFFF" stroke="#34D399" stroke-width="2"/>
+  <rect x="458" y="92" width="194" height="56" rx="12" fill="#059669"/>
+  <text x="555" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">03 · CodeHelm</text>
+  <text x="555" y="139" text-anchor="middle" fill="#D1FAE5" font-size="13">🛡️ 3人代码质检维修组</text>
+
+  <text x="470" y="174" fill="#065F46" font-size="13.5" font-weight="700">干什么活？</text>
+  <text x="470" y="196" fill="#334155" font-size="12.5">固定死 4 步流水线：小黑屋</text>
+  <text x="470" y="216" fill="#334155" font-size="12.5">跑测试验伤 -&gt; 俩专家同时审</text>
+  <text x="470" y="236" fill="#334155" font-size="12.5">-&gt; 主刀改代码 -&gt; 再跑测试。</text>
+
+  <rect x="468" y="256" width="174" height="106" rx="8" fill="#ECFDF5"/>
+  <text x="478" y="278" fill="#047857" font-size="12.5" font-weight="700">核心本领：</text>
+  <text x="478" y="299" fill="#334155" font-size="12">• 安全+性能双专家并发省时</text>
+  <text x="478" y="319" fill="#334155" font-size="12">• 生成标准红绿 Git Diff</text>
+  <text x="478" y="339" fill="#059669" font-size="12" font-weight="600">• 测试不过自动打回重修3轮</text>
+
+  <rect x="468" y="378" width="174" height="88" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="478" y="399" fill="#DC2626" font-size="12.5" font-weight="700">还缺啥短板？</text>
+  <text x="478" y="420" fill="#7F1D1D" font-size="12">流程写死只适合审代码；</text>
+  <text x="478" y="439" fill="#7F1D1D" font-size="12">高管跨部门灵活提问怎么动态</text>
+  <text x="478" y="457" fill="#7F1D1D" font-size="12">派单？工具多了怎么插拔？</text>
+
+  <line x1="652" y1="285" x2="672" y2="285" stroke="#2563EB" stroke-width="2.5" marker-end="url(#ev-arr)"/>
+
+  <!-- 卡片 4: 04 -->
+  <rect x="676" y="92" width="194" height="390" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="676" y="92" width="194" height="56" rx="12" fill="#D97706"/>
+  <text x="773" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">04 · NexusFlow</text>
+  <text x="773" y="139" text-anchor="middle" fill="#FEF3C7" font-size="13">🌐 高管跨部门指挥部</text>
+
+  <text x="688" y="174" fill="#92400E" font-size="13.5" font-weight="700">干什么活？</text>
+  <text x="688" y="196" fill="#334155" font-size="12.5">总管听懂高管一句话，拆给</text>
+  <text x="688" y="216" fill="#334155" font-size="12.5">查数/制度/物流3专员同时干，</text>
+  <text x="688" y="236" fill="#334155" font-size="12.5">连真 MySQL 提调货审批单。</text>
+
+  <rect x="686" y="256" width="174" height="106" rx="8" fill="#FFFBEB"/>
+  <text x="696" y="278" fill="#B45309" font-size="12.5" font-weight="700">核心本领：</text>
+  <text x="696" y="299" fill="#334155" font-size="12">• MCP 万能插排随时热插拔</text>
+  <text x="696" y="319" fill="#334155" font-size="12">• 谁先查完谁先上屏不卡顿</text>
+  <text x="696" y="339" fill="#059669" font-size="12" font-weight="600">• 人点【批准】才真改MySQL</text>
+
+  <rect x="686" y="378" width="174" height="88" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="696" y="399" fill="#DC2626" font-size="12.5" font-weight="700">还缺啥短板？</text>
+  <text x="696" y="420" fill="#7F1D1D" font-size="12">单文件样板间：没分部门保密、</text>
+  <text x="696" y="439" fill="#7F1D1D" font-size="12">刷新网页历史图表就丢了、</text>
+  <text x="696" y="457" fill="#7F1D1D" font-size="12">没限流也没后台监控打分。</text>
+
+  <line x1="870" y1="285" x2="890" y2="285" stroke="#2563EB" stroke-width="2.5" marker-end="url(#ev-arr)"/>
+
+  <!-- 卡片 5: 05 -->
+  <rect x="894" y="92" width="184" height="390" rx="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2.4"/>
+  <rect x="894" y="92" width="184" height="56" rx="12" fill="#0284C7"/>
+  <text x="986" y="117" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="700">05 · Enterprise AI</text>
+  <text x="986" y="139" text-anchor="middle" fill="#E0F2FE" font-size="13">🏢 正式商用生产平台</text>
+
+  <text x="906" y="174" fill="#38BDF8" font-size="13.5" font-weight="700">终极形态补齐了啥？</text>
+  <text x="906" y="198" fill="#E2E8F0" font-size="12">1. FastAPI 6层正规军架构</text>
+  <text x="906" y="222" fill="#E2E8F0" font-size="12">2. 分角色保密(防跨部门泄密)</text>
+  <text x="906" y="246" fill="#4ADE80" font-size="12" font-weight="700">3. 图表落库 MySQL(刷新回放)</text>
+  <text x="906" y="270" fill="#E2E8F0" font-size="12">4. Redis 4轮记忆省钱+限流</text>
+  <text x="906" y="294" fill="#E2E8F0" font-size="12">5. 9张表+DBeaver监控视图</text>
+  <text x="906" y="318" fill="#FBBF24" font-size="12" font-weight="700">6. 点赞点踩+6道考题自动体检</text>
+
+  <rect x="906" y="346" width="160" height="118" rx="8" fill="#1E293B" stroke="#38BDF8"/>
+  <text x="986" y="372" text-anchor="middle" fill="#38BDF8" font-size="13" font-weight="700">🎯 求职简历杀手锏</text>
+  <text x="916" y="396" fill="#CBD5E1" font-size="11.5">01~04 帮你把四大 AI 基本功</text>
+  <text x="916" y="416" fill="#CBD5E1" font-size="11.5">拆开吃透；05 就是公司里真正</text>
+  <text x="916" y="436" fill="#CBD5E1" font-size="11.5">上生产的完整全栈工程模板！</text>
+
+  <!-- 底部能力阶梯横条 -->
+  <rect x="22" y="502" width="1056" height="54" rx="10" fill="#1E293B"/>
+  <text x="550" y="535" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700">
+    能力阶梯：单人查表画图 (01)  ➔  翻文档办业务 (02)  ➔  固定流水线协同 (03)  ➔  动态总管 + MCP 插排 (04)  ➔  企业级安全/留痕/监控商用平台 (05)
+  </text>
+</svg>

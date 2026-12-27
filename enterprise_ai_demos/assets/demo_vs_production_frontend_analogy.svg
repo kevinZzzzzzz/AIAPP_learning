@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="up-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="600" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="50" rx="10" fill="#0F172A"/>
+  <text x="550" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20.5" font-weight="700">
+    前端开发秒懂：01~04「原理样板间」 vs  05 (enterprise-ai-project)「正式商用大楼」的 6 大差距
+  </text>
+
+  <!-- 左列标题 -->
+  <rect x="30" y="84" width="465" height="42" rx="9" fill="#64748B"/>
+  <text x="262" y="111" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">🏠 01~04 教学样板间（类比：单 HTML 原生 JS Demo）</text>
+
+  <!-- 右列标题 -->
+  <rect x="555" y="84" width="515" height="42" rx="9" fill="#059669"/>
+  <text x="812" y="111" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">🏢 05 生产级工程（类比：Vite+TS+鉴权+埋点商业项目）</text>
+
+  <!-- 对比 1 -->
+  <rect x="30" y="140" width="465" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="166" fill="#334155" font-size="14" font-weight="700">1. 代码骨架：单文件一把梭 + 手搓简易服务器</text>
+  <text x="46" y="189" fill="#64748B" font-size="12.5">全塞在一个 app.py (500~800行)，适合一口气从头读到尾学原理</text>
+
+  <line x1="502" y1="172" x2="546" y2="172" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="140" width="515" height="64" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="166" fill="#065F46" font-size="14" font-weight="700">1. 正规军框架：FastAPI + SQLAlchemy 6 层解耦 + Alembic</text>
+  <text x="571" y="189" fill="#047857" font-size="12.5">api路由 / core鉴权 / services业务 / agents编排 / tools插件 / db双连接池</text>
+
+  <!-- 对比 2 -->
+  <rect x="30" y="216" width="465" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="242" fill="#334155" font-size="14" font-weight="700">2. 图表与记录：活在浏览器内存里，一刷新全没了</text>
+  <text x="46" y="265" fill="#64748B" font-size="12.5">SSE 推完折线图没存库，按 F5 刷新网页就回到空白初始页</text>
+
+  <line x1="502" y1="248" x2="546" y2="248" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="216" width="515" height="64" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="242" fill="#065F46" font-size="14" font-weight="700">2. 图表快照落库：MySQL JSON 列固化 ui_payload</text>
+  <text x="571" y="265" fill="#047857" font-size="12.5">关掉浏览器重开，点左侧历史会话，当时的折线图/审批卡 100% 原样重绘！</text>
+
+  <!-- 对比 3 -->
+  <rect x="30" y="292" width="465" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="318" fill="#334155" font-size="14" font-weight="700">3. 聊天记忆：存在 Python 全局变量字典里</text>
+  <text x="46" y="341" fill="#64748B" font-size="12.5">后端重启记忆就清空；多开两个进程更是对不上号</text>
+
+  <line x1="502" y1="324" x2="546" y2="324" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="292" width="515" height="64" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="318" fill="#065F46" font-size="14" font-weight="700">3. 冷热双层记忆：Redis 4 轮热滑动窗口 + MySQL 冷全量历史</text>
+  <text x="571" y="341" fill="#047857" font-size="12.5">聊 100 句也只喂最近 4 轮重点（省 Token 费）+ Redis 每分钟防刷限流</text>
+
+  <!-- 对比 4 -->
+  <rect x="30" y="368" width="465" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="394" fill="#334155" font-size="14" font-weight="700">4. 员工权限：所有人打开网页看到的资料一模一样</text>
+  <text x="46" y="417" fill="#64748B" font-size="12.5">没有登录身份区分，谁都能查全部文档、谁都能点批准</text>
+
+  <line x1="502" y1="400" x2="546" y2="400" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="368" width="515" height="64" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="394" fill="#065F46" font-size="14" font-weight="700">4. JWT + RBAC 部门级保密：检索前物理剔除越权文档</text>
+  <text x="571" y="417" fill="#047857" font-size="12.5">普通运营搜不到财务高管机密，点审批直接弹 403 Forbidden 拦截</text>
+
+  <!-- 对比 5 -->
+  <rect x="30" y="444" width="465" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="470" fill="#334155" font-size="14" font-weight="700">5. 线上可观测性：出了错只能去终端翻 print 日志</text>
+  <text x="46" y="493" fill="#64748B" font-size="12.5">不知道首字响应多慢、花了多少 Token、用户满不满意</text>
+
+  <line x1="502" y1="476" x2="546" y2="476" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="444" width="515" height="64" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="470" fill="#065F46" font-size="14" font-weight="700">5. 全套 LLMOps 监控：trace_id + TTFT 首字测速 + 赞踩大盘</text>
+  <text x="571" y="493" fill="#047857" font-size="12.5">每次 MCP 调用自动写审计表，DBeaver 打开 v_llmops_overview 视图看日报</text>
+
+  <!-- 对比 6 -->
+  <rect x="30" y="520" width="465" height="60" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="46" y="545" fill="#334155" font-size="14" font-weight="700">6. 质量验收：改了 Prompt 全靠肉眼随便问两句试试</text>
+  <text x="46" y="567" fill="#64748B" font-size="12.5">很容易修好新问题却把老场景搞挂了</text>
+
+  <line x1="502" y1="550" x2="546" y2="550" stroke="#059669" stroke-width="2.5" marker-end="url(#up-arr)"/>
+
+  <rect x="555" y="520" width="515" height="60" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="571" y="545" fill="#065F46" font-size="14" font-weight="700">6. 自动化评测集：内置 6 道 Golden Dataset 标准考题一键跑分</text>
+  <text x="571" y="567" fill="#047857" font-size="12.5">自动测查数、RAG 溯源、权限隔离与越狱拦截，每次评测分数落库归档</text>
+</svg>

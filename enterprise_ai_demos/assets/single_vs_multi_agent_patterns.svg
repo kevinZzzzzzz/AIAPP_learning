@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="560" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="50" rx="10" fill="#0F172A"/>
+  <text x="550" y="50" text-anchor="middle" fill="#F8FAFC" font-size="20.5" font-weight="700">
+    三种 AI 干活模式大白话对比：为什么有的让 AI 自己循环，有的定死流水线，有的设总管派单？
+  </text>
+
+  <!-- 模式 A：01 & 02 单兵全能循环 -->
+  <rect x="26" y="88" width="332" height="446" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+  <rect x="26" y="88" width="332" height="46" rx="12" fill="#2563EB"/>
+  <text x="192" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">模式一：单人自己琢磨着干 (01、02)</text>
+
+  <rect x="48" y="152" width="288" height="62" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="192" y="178" text-anchor="middle" fill="#1D4ED8" font-size="14.5" font-weight="700">1 个全能 AI 大脑</text>
+  <text x="192" y="200" text-anchor="middle" fill="#475569" font-size="12.5">面前摆着 3 个工具按钮，自己决定按哪个</text>
+
+  <line x1="192" y1="214" x2="192" y2="244" stroke="#334155" stroke-width="2.2" marker-end="url(#p-arr)"/>
+
+  <rect x="48" y="250" width="288" height="106" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="64" y="276" fill="#334155" font-size="13">第1圈：AI 说“我先翻下表结构 / 翻下制度”</text>
+  <text x="64" y="300" fill="#334155" font-size="13">第2圈：看到结果后，AI 说“现在去查数/建单”</text>
+  <text x="64" y="324" fill="#059669" font-size="13" font-weight="700">第3圈：资料齐了，AI 开口回答老板/客户</text>
+  <text x="64" y="344" fill="#64748B" font-size="11.5">(所有记录一直往同一个记事本 messages[] 里加)</text>
+
+  <rect x="48" y="374" width="288" height="138" rx="8" fill="#1E293B"/>
+  <text x="64" y="400" fill="#38BDF8" font-size="13.5" font-weight="700">💡 什么时候用这种？</text>
+  <text x="64" y="424" fill="#E2E8F0" font-size="12.5">• 工具不多（2~5个）、业务边界单一</text>
+  <text x="64" y="446" fill="#E2E8F0" font-size="12.5">• 优点：写法最简单，灵活度高</text>
+  <text x="64" y="470" fill="#FCA5A5" font-size="12.5">• 缺点：要是给它塞 20 个跨部门工具，</text>
+  <text x="64" y="492" fill="#FCA5A5" font-size="12.5">  它很快就会选错工具、记事本也会撑爆！</text>
+
+  <!-- 模式 B：03 工厂固定流水线 -->
+  <rect x="384" y="88" width="332" height="446" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+  <rect x="384" y="88" width="332" height="46" rx="12" fill="#059669"/>
+  <text x="550" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">模式二：工厂固定流水线 (03项目)</text>
+
+  <rect x="406" y="152" width="288" height="50" rx="8" fill="#FFFFFF" stroke="#34D399"/>
+  <text x="550" y="182" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="700">第1站：Python代码先跑沙箱测试验伤</text>
+
+  <line x1="550" y1="202" x2="550" y2="226" stroke="#334155" stroke-width="2.2" marker-end="url(#p-arr)"/>
+
+  <rect x="406" y="232" width="136" height="56" rx="8" fill="#FEF2F2" stroke="#F87171"/>
+  <text x="474" y="256" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">安全审计员</text>
+  <text x="474" y="276" text-anchor="middle" fill="#7F1D1D" font-size="11.5">(同时开工)</text>
+
+  <rect x="558" y="232" width="136" height="56" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="626" y="256" text-anchor="middle" fill="#1D4ED8" font-size="13" font-weight="700">性能质检员</text>
+  <text x="626" y="276" text-anchor="middle" fill="#1E40AF" font-size="11.5">(同时开工)</text>
+
+  <line x1="550" y1="288" x2="550" y2="312" stroke="#334155" stroke-width="2.2" marker-end="url(#p-arr)"/>
+
+  <rect x="406" y="318" width="288" height="44" rx="8" fill="#FFFFFF" stroke="#34D399"/>
+  <text x="550" y="345" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="700">第3/4站：主刀改代码 -&gt; 再跑测试过关为止</text>
+
+  <rect x="406" y="374" width="288" height="138" rx="8" fill="#1E293B"/>
+  <text x="422" y="400" fill="#4ADE80" font-size="13.5" font-weight="700">💡 什么时候用这种？</text>
+  <text x="422" y="424" fill="#E2E8F0" font-size="12.5">• 步骤雷打不动的标准研发/财务审批 SOP</text>
+  <text x="422" y="446" fill="#E2E8F0" font-size="12.5">• 优点：绝不乱跳步，每个人记事本完全</text>
+  <text x="422" y="468" fill="#E2E8F0" font-size="12.5">  独立不串味，还能靠真实跑测试兜底！</text>
+  <text x="422" y="492" fill="#FDE68A" font-size="12">• 控制权在 Python 代码手里，不在 AI 手里</text>
+
+  <!-- 模式 C：04 & 05 总管动态派单 + MCP 插排 -->
+  <rect x="742" y="88" width="332" height="446" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="742" y="88" width="332" height="46" rx="12" fill="#D97706"/>
+  <text x="908" y="117" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">模式三：总管派单 + 专员并跑 (04、05)</text>
+
+  <rect x="764" y="152" width="288" height="50" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+  <text x="908" y="182" text-anchor="middle" fill="#B45309" font-size="13.5" font-weight="700">总管(Supervisor)：听懂问题动态派活</text>
+
+  <line x1="908" y1="202" x2="908" y2="226" stroke="#334155" stroke-width="2.2" marker-end="url(#p-arr)"/>
+
+  <rect x="762" y="232" width="90" height="58" rx="7" fill="#EFF6FF" stroke="#3B82F6"/>
+  <text x="807" y="256" text-anchor="middle" fill="#1D4ED8" font-size="12.5" font-weight="700">查数专员</text>
+  <text x="807" y="275" text-anchor="middle" fill="#475569" font-size="11">只摸MySQL</text>
+
+  <rect x="863" y="232" width="90" height="58" rx="7" fill="#F5F3FF" stroke="#8B5CF6"/>
+  <text x="908" y="256" text-anchor="middle" fill="#5B21B6" font-size="12.5" font-weight="700">制度专员</text>
+  <text x="908" y="275" text-anchor="middle" fill="#475569" font-size="11">只摸知识库</text>
+
+  <rect x="964" y="232" width="90" height="58" rx="7" fill="#FEF3C7" stroke="#D97706"/>
+  <text x="1009" y="256" text-anchor="middle" fill="#B45309" font-size="12.5" font-weight="700">运维专员</text>
+  <text x="1009" y="275" text-anchor="middle" fill="#475569" font-size="11">只摸子进程</text>
+
+  <line x1="908" y1="290" x2="908" y2="312" stroke="#334155" stroke-width="2.2" marker-end="url(#p-arr)"/>
+
+  <rect x="764" y="318" width="288" height="44" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+  <text x="908" y="345" text-anchor="middle" fill="#B45309" font-size="13.5" font-weight="700">边干边推图表上屏 -&gt; 首席秘书汇总报告</text>
+
+  <rect x="764" y="374" width="288" height="138" rx="8" fill="#1E293B"/>
+  <text x="780" y="400" fill="#FBBF24" font-size="13.5" font-weight="700">💡 什么时候用这种？</text>
+  <text x="780" y="424" fill="#E2E8F0" font-size="12.5">• 跨多部门的大型企业综合 AI 助手</text>
+  <text x="780" y="446" fill="#E2E8F0" font-size="12.5">• 问简单问题只叫 1 个人（省钱省时间）；</text>
+  <text x="780" y="468" fill="#E2E8F0" font-size="12.5">  问大问题 3 人齐上，专人专用插排(MCP)</text>
+  <text x="780" y="492" fill="#4ADE80" font-size="12" font-weight="700">• 既保留了灵活性，又解决了权限越界与卡顿！</text>
+</svg>
