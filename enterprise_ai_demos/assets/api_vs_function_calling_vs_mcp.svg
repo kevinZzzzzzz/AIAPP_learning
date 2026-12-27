@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="am-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="am-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="am-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="600" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="52" rx="10" fill="#0F172A"/>
+  <text x="550" y="51" text-anchor="middle" fill="#F8FAFC" font-size="20.5" font-weight="700">
+    一张图彻底分清：普通 API  ➔  Function Calling (工具调用)  ➔  MCP (模型上下文协议)
+  </text>
+
+  <!-- 第1层：普通 API -->
+  <rect x="26" y="88" width="1048" height="148" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+  <rect x="26" y="88" width="210" height="148" rx="12" fill="#475569"/>
+  <text x="131" y="142" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">① 普通 API</text>
+  <text x="131" y="168" text-anchor="middle" fill="#E2E8F0" font-size="13">Application Programming</text>
+  <text x="131" y="186" text-anchor="middle" fill="#E2E8F0" font-size="13">Interface</text>
+  <text x="131" y="214" text-anchor="middle" fill="#FDE68A" font-size="12.5" font-weight="700">类比：各家专用充电头</text>
+
+  <rect x="258" y="116" width="185" height="92" rx="8" fill="#EFF6FF" stroke="#60A5FA"/>
+  <text x="350" y="148" text-anchor="middle" fill="#1D4ED8" font-size="14.5" font-weight="700">前端 / 后端死代码</text>
+  <text x="350" y="172" text-anchor="middle" fill="#334155" font-size="12.5">程序员写死 if 条件触发</text>
+  <text x="350" y="192" text-anchor="middle" fill="#64748B" font-size="12">fetch("/api/weather")</text>
+
+  <line x1="443" y1="162" x2="508" y2="162" stroke="#2563EB" stroke-width="2.4" marker-end="url(#am-b)"/>
+  <text x="475" y="150" text-anchor="middle" fill="#2563EB" font-size="12" font-weight="700">HTTP请求</text>
+
+  <rect x="516" y="116" width="190" height="92" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="611" y="148" text-anchor="middle" fill="#0F172A" font-size="14.5" font-weight="700">天气/数据库服务端</text>
+  <text x="611" y="172" text-anchor="middle" fill="#334155" font-size="12.5">按固定参数返回 JSON</text>
+  <text x="611" y="192" text-anchor="middle" fill="#64748B" font-size="12">{"temp": 26, "rain": false}</text>
+
+  <rect x="728" y="106" width="328" height="112" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="742" y="132" fill="#0F172A" font-size="13.5" font-weight="700">🗣️ 大白话翻译：</text>
+  <text x="742" y="155" fill="#334155" font-size="12.5">就像餐厅传菜窗口。以前没有 AI 时，必须由程序员</text>
+  <text x="742" y="176" fill="#334155" font-size="12.5">写死“点哪个按钮调哪个 API”；<tspan fill="#DC2626" font-weight="700">大模型本身只是个</tspan></text>
+  <text x="742" y="197" fill="#DC2626" font-size="12.5" font-weight="700">聊天大脑，它自己没手没网线，直接调不了 API！</text>
+
+  <!-- 第2层：Function Calling -->
+  <rect x="26" y="254" width="1048" height="154" rx="12" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.8"/>
+  <rect x="26" y="254" width="210" height="154" rx="12" fill="#7C3AED"/>
+  <text x="131" y="306" text-anchor="middle" fill="#FFFFFF" font-size="17.5" font-weight="700">② Function Calling</text>
+  <text x="131" y="332" text-anchor="middle" fill="#EDE9FE" font-size="13">大模型函数/工具调用</text>
+  <text x="131" y="354" text-anchor="middle" fill="#EDE9FE" font-size="12">(01、02 项目核心写法)</text>
+  <text x="131" y="384" text-anchor="middle" fill="#FDE68A" font-size="12.5" font-weight="700">类比：手写转接线胶水</text>
+
+  <rect x="252" y="276" width="155" height="110" rx="8" fill="#FAF5FF" stroke="#C4B5FD"/>
+  <text x="329" y="304" text-anchor="middle" fill="#6D28D9" font-size="14" font-weight="700">大模型大脑</text>
+  <text x="329" y="328" text-anchor="middle" fill="#334155" font-size="12">看说明书递小纸条:</text>
+  <text x="329" y="350" text-anchor="middle" fill="#7C3AED" font-size="11.5" font-weight="700">"请调 get_weather</text>
+  <text x="329" y="368" text-anchor="middle" fill="#7C3AED" font-size="11.5" font-weight="700"> 参数 city=深圳"</text>
+
+  <line x1="407" y1="331" x2="452" y2="331" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#am-p)"/>
+
+  <rect x="458" y="276" width="248" height="110" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="582" y="302" text-anchor="middle" fill="#B91C1C" font-size="13.5" font-weight="700">你的 Python 代码写死 if/elif</text>
+  <text x="472" y="326" fill="#334155" font-size="12">if name == "inspect_schema": 查表()</text>
+  <text x="472" y="346" fill="#334155" font-size="12">elif name == "execute_sql": 查库()</text>
+  <text x="472" y="368" fill="#DC2626" font-size="11.5" font-weight="600">😫 痛点：接 30 个工具要写 30 个 elif，没法复用</text>
+
+  <rect x="728" y="268" width="328" height="126" rx="8" fill="#FAF5FF" stroke="#E9D5FF"/>
+  <text x="742" y="294" fill="#5B21B6" font-size="13.5" font-weight="700">🗣️ 大白话翻译：</text>
+  <text x="742" y="317" fill="#334155" font-size="12.5">你给 AI 递一份《按钮说明书》，AI 动嘴递纸条说要按</text>
+  <text x="742" y="338" fill="#334155" font-size="12.5">哪个按钮，你的后端代码替它去调 API 再把结果喂回去。</text>
+  <text x="742" y="361" fill="#6D28D9" font-size="12" font-weight="700">但说明书和 elif 全耦合在单项目里，换个项目得重写一遍！</text>
+
+  <!-- 第3层：MCP -->
+  <rect x="26" y="426" width="1048" height="154" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2.2"/>
+  <rect x="26" y="426" width="210" height="154" rx="12" fill="#059669"/>
+  <text x="131" y="476" text-anchor="middle" fill="#FFFFFF" font-size="18.5" font-weight="700">③ MCP 协议</text>
+  <text x="131" y="502" text-anchor="middle" fill="#D1FAE5" font-size="12.5">Model Context Protocol</text>
+  <text x="131" y="524" text-anchor="middle" fill="#D1FAE5" font-size="12">(04、05 项目架构精髓)</text>
+  <text x="131" y="554" text-anchor="middle" fill="#FDE68A" font-size="12.5" font-weight="700">类比：Type-C 万能扩展坞</text>
+
+  <rect x="252" y="452" width="142" height="104" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="323" y="484" text-anchor="middle" fill="#065F46" font-size="13.5" font-weight="700">任意 AI 应用</text>
+  <text x="323" y="508" text-anchor="middle" fill="#334155" font-size="12">我们的 Agent /</text>
+  <text x="323" y="528" text-anchor="middle" fill="#334155" font-size="12">Cursor / Claude</text>
+
+  <line x1="394" y1="504" x2="432" y2="504" stroke="#059669" stroke-width="2.6" marker-end="url(#am-g)"/>
+
+  <rect x="438" y="446" width="268" height="116" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="2"/>
+  <text x="572" y="474" text-anchor="middle" fill="#4ADE80" font-size="14" font-weight="700">🔌 MCPHub 标准插排 (零 if/elif)</text>
+  <text x="454" y="500" fill="#E2E8F0" font-size="12">• 插孔1: mcp-erp-mysql (只读查库插头)</text>
+  <text x="454" y="522" fill="#E2E8F0" font-size="12">• 插孔2: mcp-knowledge (知识库插头)</text>
+  <text x="454" y="544" fill="#38BDF8" font-size="12" font-weight="600">• 插孔3: mcp-ops-stdio (独立子进程插头)</text>
+
+  <rect x="728" y="440" width="328" height="126" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="742" y="466" fill="#065F46" font-size="13.5" font-weight="700">🗣️ 大白话翻译：</text>
+  <text x="742" y="489" fill="#334155" font-size="12.5">AI 界的 <tspan font-weight="700" fill="#047857">USB Type-C 国际统一接口标准</tspan>！</text>
+  <text x="742" y="510" fill="#334155" font-size="12.5">每个外部工具自己打包成带标准说明书的独立插头，</text>
+  <text x="742" y="531" fill="#334155" font-size="12.5">插上就能自动识别调用，网页点开关就能热拔插，</text>
+  <text x="742" y="552" fill="#059669" font-size="12" font-weight="700">写一次插头，全公司所有 AI 软件都能直接插着用！</text>
+</svg>

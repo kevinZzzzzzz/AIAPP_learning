@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="rg-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="580" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="24" y="18" width="1052" height="52" rx="10" fill="#0F172A"/>
+  <text x="550" y="51" text-anchor="middle" fill="#F8FAFC" font-size="20.5" font-weight="700">
+    一张图看懂 RAG (检索增强生成) 与 Hybrid RAG：把「闭卷瞎蒙」变成「翻红头文件开卷作答」
+  </text>
+
+  <!-- 左半边：闭卷 vs 开卷 RAG 三步走 -->
+  <rect x="26" y="88" width="520" height="468" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="26" y="88" width="520" height="44" rx="12" fill="#2563EB"/>
+  <text x="286" y="116" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">A. 什么是 RAG？（Retrieval-Augmented Generation）</text>
+
+  <!-- 闭卷痛点 -->
+  <rect x="44" y="148" width="484" height="74" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="58" y="172" fill="#B91C1C" font-size="14" font-weight="700">❌ 不加 RAG（闭卷考试）：直接问大模型公司内部规定</text>
+  <text x="58" y="196" fill="#7F1D1D" font-size="12.5">大模型训练时根本没见过你公司的《退换货SOP》，只能一本正经瞎编（这叫“幻觉”）！</text>
+
+  <!-- 开卷三步走 -->
+  <rect x="44" y="238" width="484" height="86" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="58" y="263" fill="#1D4ED8" font-size="14" font-weight="700">第 1 步（考前备小抄）：切块 Chunking + 建索引</text>
+  <text x="58" y="286" fill="#334155" font-size="12.5">把几万字的公司 Word/PDF 剪成几百字一张的「知识卡片」（如 SOP-01#P2），</text>
+  <text x="58" y="307" fill="#334155" font-size="12.5">算出每张卡片的特征（关键词词频 + 语义向量坐标）存进知识库。</text>
+
+  <rect x="44" y="338" width="484" height="86" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="58" y="363" fill="#1D4ED8" font-size="14" font-weight="700">第 2 步（考场翻书 · Retrieval）：只抽最相关的 Top-3 卡片</text>
+  <text x="58" y="386" fill="#334155" font-size="12.5">客户问“买了22天降价能退吗？”，不把整本几万字手册全塞给 AI（太贵太慢），</text>
+  <text x="58" y="407" fill="#059669" font-size="12.5" font-weight="600">而是精准抽出《15天价保》和《黑金会员延至30天》那 2~3 张最相关的卡片！</text>
+
+  <rect x="44" y="438" width="484" height="98" rx="8" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8"/>
+  <text x="58" y="463" fill="#065F46" font-size="14" font-weight="700">第 3 步（照抄作答 · Augmented Generation）：塞进提示词生成</text>
+  <text x="58" y="486" fill="#334155" font-size="12.5">后端把「抽出的卡片原文 + 客户问题」拼在一起递给 AI：“请严格照着上面条款回答，</text>
+  <text x="58" y="508" fill="#047857" font-size="12.5" font-weight="700">并标出卡片号 [SOP-01#P2]！” —— 既省钱、又能随时热更新规定、还不瞎编！</text>
+
+  <!-- 右半边：为什么企业一定要用 Hybrid RAG + RRF -->
+  <rect x="568" y="88" width="506" height="468" rx="12" fill="#FFFFFF" stroke="#A78BFA" stroke-width="2"/>
+  <rect x="568" y="88" width="506" height="44" rx="12" fill="#7C3AED"/>
+  <text x="821" y="116" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">B. 进阶必考：什么是 Hybrid RAG（混合检索）+ RRF？</text>
+
+  <text x="588" y="160" fill="#334155" font-size="13.5" font-weight="700">只用一种搜法找卡片，都会翻车（02、04、05 项目都用了双路混合）：</text>
+
+  <rect x="586" y="178" width="228" height="146" rx="8" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="700" y="204" text-anchor="middle" fill="#B45309" font-size="14" font-weight="700">🔍 探员 A：BM25 关键词搜</text>
+  <text x="598" y="230" fill="#334155" font-size="12.5">✅ 强项：认死理！抓专有名词、</text>
+  <text x="598" y="250" fill="#334155" font-size="12.5">   订单号、型号、"15天/30天/P0"</text>
+  <text x="598" y="270" fill="#334155" font-size="12.5">   极度精准。</text>
+  <text x="598" y="296" fill="#DC2626" font-size="12">❌ 弱点：客户说“买贵了退钱”，</text>
+  <text x="598" y="314" fill="#DC2626" font-size="12">   它搜不到写着“价格保护”的纸！</text>
+
+  <rect x="828" y="178" width="228" height="146" rx="8" fill="#ECFEFF" stroke="#06B6D4"/>
+  <text x="942" y="204" text-anchor="middle" fill="#0E7490" font-size="14" font-weight="700">🧠 探员 B：Embedding 向量搜</text>
+  <text x="840" y="230" fill="#334155" font-size="12.5">✅ 强项：懂人话意思！把句子变成</text>
+  <text x="840" y="250" fill="#334155" font-size="12.5">   数学坐标算距离，知道“买贵退</text>
+  <text x="840" y="270" fill="#334155" font-size="12.5">   钱”离“价格保护”最近。</text>
+  <text x="840" y="296" fill="#DC2626" font-size="12">❌ 弱点：对精确编号/错误码脸盲，</text>
+  <text x="840" y="314" fill="#DC2626" font-size="12">   容易把 ERR-101 和 ERR-109 搞混。</text>
+
+  <rect x="586" y="344" width="470" height="92" rx="10" fill="#1E293B"/>
+  <text x="821" y="372" text-anchor="middle" fill="#38BDF8" font-size="15" font-weight="700">⚖️ RRF 倒数排名融合（两路探员交卷合榜）</text>
+  <text x="604" y="398" fill="#E2E8F0" font-size="12.5">大白话：不比两路原始打分（量纲不同没法相加），只看各自排第几名！</text>
+  <text x="604" y="420" fill="#4ADE80" font-size="13" font-weight="700">总分 = 1/(60 + A探员名次) + 1/(60 + B探员名次)  ➔ 两边都靠前的稳拿冠军！</text>
+
+  <rect x="586" y="452" width="470" height="84" rx="8" fill="#F5F3FF" stroke="#8B5CF6"/>
+  <text x="602" y="478" fill="#5B21B6" font-size="13.5" font-weight="700">🌲 05 工程还多加了一招「父子切片回表 (Parent-Child RAG)」：</text>
+  <text x="602" y="502" fill="#334155" font-size="12.5">用“小句子”去搜（瞄得准），搜中后把这句所在的“整节大段落”拎出来喂给 AI（上下文全）！</text>
+</svg>
