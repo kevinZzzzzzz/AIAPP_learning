@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2021",
+    "lib": ["ES2021"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "outDir": "./dist",
+    "rootDir": "./app",
+    "strictNullChecks": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "moduleResolution": "node",
+    "types": ["node"]
+  },
+  "include": [
+    "app/modules/**/*.ts",
+    "app/jobs/**/*.ts",
+    "app/skills/**/*.ts",
+    "app/agents/**/*.ts",
+    "node_modules/@fsiaonma/elpis/app/types/express.d.ts"
+  ]
+}
+

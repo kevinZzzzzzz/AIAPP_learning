@@ -1,0 +1,28 @@
+{
+  "name": "elpis-ai-appointment",
+  "version": "1.0.0",
+  "description": "基于 Elpis 2.2 框架落地的 AI 智能预约与多门店管理中台（支持医疗门诊与美业沙龙多项目继承）",
+  "main": "server.js",
+  "scripts": {
+    "build:modules": "tsc -p tsconfig.json",
+    "build:modules:watch": "tsc -w -p tsconfig.json",
+    "dev": "npm run build:modules && concurrently -n tsc,server \"npm run build:modules:watch\" \"cross-env _ENV=local nodemon --watch dist --delay 1 ./server.js\"",
+    "build:dev": "cross-env _ENV=local node ./build.js",
+    "build:prod": "cross-env _ENV=production node ./build.js",
+    "beta": "npm run build:modules && cross-env _ENV=beta PORT=8081 node ./server.js",
+    "prod": "npm run build:modules && cross-env _ENV=production node ./server.js",
+    "job:summary": "npm run build:modules && cross-env _ENV=local node ./run-job.js"
+  },
+  "dependencies": {
+    "@fsiaonma/elpis": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "nodemon": "^3.1.9",
+    "typescript": "^5.8.2"
+  }
+}
+
