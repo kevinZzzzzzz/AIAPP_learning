@@ -79,6 +79,8 @@ function renderInline(text: string, onSelectDoc?: (docId: string) => void): Reac
             padding: '1px 6px',
             borderRadius: 4,
             fontSize: '0.9em',
+            overflowWrap: 'anywhere',
+            wordBreak: 'break-word',
           }}
         >
           {inner}
@@ -99,7 +101,17 @@ const MarkdownWithCitations: React.FC<Props> = ({ content, streaming, onSelectDo
   }
 
   return (
-    <div style={{ lineHeight: 1.78, fontSize: 13.8, color: '#e8eeff' }}>
+    <div
+      style={{
+        lineHeight: 1.78,
+        fontSize: 13.8,
+        color: '#e8eeff',
+        minWidth: 0,
+        maxWidth: '100%',
+        overflowWrap: 'anywhere',
+        wordBreak: 'break-word',
+      }}
+    >
       {content.split('\n').map((raw, idx) => {
         const line = raw.trim();
         if (!line) return <div key={idx} style={{ height: 7 }} />;
